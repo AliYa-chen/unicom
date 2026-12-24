@@ -3,8 +3,8 @@
 基于 React 19 的中国联通套餐余量查询与网络测速面板，用于查看流量、语音、短信、签约速率、QCI、限速服务状态及当前网络速度。
 
 - [在线体验](https://net.2t.hk/)
-- [下载预构建静态文件](https://aliya-chen.github.io/unicomvue/dist.zip)
-- [提交问题或建议](https://github.com/AliYa-chen/unicomvue/issues)
+- [下载预构建静态文件](https://aliya-chen.github.io/unicom/dist.zip)
+- [提交问题或建议](https://github.com/AliYa-chen/unicom/issues)
 
 > 本服务独立提供联通账号信息查询与展示，不代表运营商官方业务办理渠道。用户应仅查询本人或已获合法授权的账号，并遵守运营商服务规则；查询结果以中国联通官方系统和正式账单为准。
 
@@ -20,8 +20,8 @@
 - 默认每 30 秒自动刷新，并可在设置中关闭
 - 支持浅色、深色及跟随系统主题
 - 网格响应鼠标移动和轻触，开启“减少动态效果”后停用动态背景、转场和缓动
-- 通过底栏在余量、测速和设置之间切换。页面顶部提供刷新、截图分享及操作提示
-- 支持多节点、自定义文件地址及 1–64 线程的持续下载测速，运行中可即时切换
+- 点击或拖动底栏，或用键盘方向键切换余量、测速和设置。页面顶部提供刷新、截图分享及操作提示
+- 支持按名称或分组搜索测速节点、自定义文件地址及 1–64 线程的持续下载测速，运行中可即时切换
 - 测速页展示当前网络地区、运营商、接入类型及 HTTP 往返延迟
 - 在测速曲线上轻触、拖动或按方向键，查看最近 60 个采样点的时间和速度
 - 应用管理的账号状态保存在当前浏览器的 `localStorage`
@@ -38,7 +38,7 @@
 ## 项目结构
 
 ```text
-unicomvue/
+unicom/
 ├── public/                      # 不经构建处理的静态资源（logo.svg、unicom.png）
 ├── src/
 │   ├── api/                     # 跨业务接口封装
@@ -100,8 +100,8 @@ corepack prepare pnpm@10.34.5 --activate
 ### 安装与启动
 
 ```bash
-git clone https://github.com/AliYa-chen/unicomvue.git
-cd unicomvue
+git clone https://github.com/AliYa-chen/unicom.git
+cd unicom
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -121,7 +121,7 @@ pnpm preview
 
 ### 静态文件
 
-执行 `pnpm run build` 后，将 `dist/` 中的文件部署到任意静态站点服务。不了解 Vite 构建流程时，也可以直接下载已经构建好的 [dist.zip](https://aliya-chen.github.io/unicomvue/dist.zip)。
+执行 `pnpm run build` 后，将 `dist/` 中的文件部署到任意静态站点服务。不了解 Vite 构建流程时，也可以直接下载已经构建好的 [dist.zip](https://aliya-chen.github.io/unicom/dist.zip)。
 
 ### Docker
 
@@ -144,7 +144,7 @@ docker run --rm -p 8080:80 network-panel:local
 
 ### EdgeOne Pages
 
-[![Use EdgeOne Pages to deploy](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://edgeone.ai/pages/new?repository-url=https%3A%2F%2Fgithub.com%2FAliYa-chen%2Funicomvue)
+[![Use EdgeOne Pages to deploy](https://cdnstatic.tencentcs.com/edgeone/pages/deploy.svg)](https://edgeone.ai/pages/new?repository-url=https%3A%2F%2Fgithub.com%2FAliYa-chen%2Funicom)
 
 ## 常见问题
 
@@ -156,15 +156,15 @@ docker run --rm -p 8080:80 network-panel:local
 - 页面中保留指向本项目开源仓库的链接
 - 不用于商业用途、批量请求或接口滥用
 
-请通过 [GitHub Issues](https://github.com/AliYa-chen/unicomvue/issues) 联系项目维护者，是否加入白名单将根据实际情况评估。
+请通过 [GitHub Issues](https://github.com/AliYa-chen/unicom/issues) 联系项目维护者，是否加入白名单将根据实际情况评估。
 
 ### 可以增加新功能吗？
 
-欢迎通过 [GitHub Issues](https://github.com/AliYa-chen/unicomvue/issues) 提交具体使用场景、预期行为和必要性。功能是否实现将根据维护成本和实际价值评估。
+欢迎通过 [GitHub Issues](https://github.com/AliYa-chen/unicom/issues) 提交具体使用场景、预期行为和必要性。功能是否实现将根据维护成本和实际价值评估。
 
 ## 联系方式
 
-- GitHub Issues：[AliYa-chen/unicomvue](https://github.com/AliYa-chen/unicomvue/issues)
+- GitHub Issues：[AliYa-chen/unicom](https://github.com/AliYa-chen/unicom/issues)
 
 ## 许可证
 

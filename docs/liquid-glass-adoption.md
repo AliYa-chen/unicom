@@ -71,7 +71,7 @@ The speed chart adapts [Activity Ribbon](https://reactbits.dev/micro/activity-ri
 
 ## Legacy renderer removal record
 
-The supplied React library and its `RangeSlider` and `Switch` components replaced the app's original WebGL implementation. The five original files are available in [commit b6bb044](https://github.com/AliYa-chen/unicomvue/tree/b6bb04480d21edfc169fd71b0786137e069733f5/src). Their SHA-256 hashes match the values below.
+The supplied React library and its `RangeSlider` and `Switch` components replaced the app's original WebGL implementation. The five original files are available in [commit b6bb044](https://github.com/AliYa-chen/unicom/tree/b6bb04480d21edfc169fd71b0786137e069733f5/src). Their SHA-256 hashes match the values below.
 
 | Removed legacy file | Original SHA-256 |
 | --- | --- |

@@ -156,5 +156,5 @@
 
 ## 联系方式
 
-- GitHub Issues：[AliYa-chen/unicomvue](https://github.com/AliYa-chen/unicomvue/issues)
+- GitHub Issues：[AliYa-chen/unicom](https://github.com/AliYa-chen/unicom/issues)
 - 邮箱：[aliya@nbcnm.cn](mailto:aliya@nbcnm.cn)

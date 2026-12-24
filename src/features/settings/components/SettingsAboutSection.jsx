@@ -38,7 +38,7 @@ export default function SettingsAboutSection({ contactEmail = "aliya@nbcnm.cn", 
           {COMMIT_SHORT && <span className="font-mono text-[11px]">#{COMMIT_SHORT}</span>}
         </span>
         <a
-          href="https://github.com/AliYa-chen/unicomvue"
+          href="https://github.com/AliYa-chen/unicom"
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1.5 underline decoration-zinc-300 underline-offset-4 hover:text-zinc-800 dark:decoration-zinc-600 dark:hover:text-zinc-100"
