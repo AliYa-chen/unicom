@@ -26,7 +26,7 @@ Import each component from its source file. Keep upstream files unmodified and a
 
 The kit forwards `className` to the bar, with no prop for arbitrary attributes. The layout ref marks that element with `data-glass-skip` so the bar cannot be drawn into card canvases or exported images. The panels and the grid stay in place.
 
-The default control surface is `hybrid`. Passing `tint`, `blur` or `optics` may switch a control back to `liquid`. Keep controls, grouped actions, dialogs, notifications and accordion tiles on their own defaults.
+The default control surface is `hybrid`. Passing `tint`, `blur` or `optics` may switch a control back to `liquid`. Controls, grouped actions, dialogs, notifications and individual package and speed settings tiles use their default surfaces.
 
 ## Backdrops and dialogs
 
@@ -34,7 +34,9 @@ Dashboard and settings cards use the official `GlassCard surface="clear"` preset
 
 The dashboard keeps the refresh and screenshot group outside the exported area. The toaster uses `align="center"` with the default top placement, duration and safe-area offset. Card buttons and shared tabs get their icons from `usageKinds.js`. Detail panels fit the available viewport, with a scrollable inner surface for long names and short landscape screens. The popover measures the content against its rounded corners during the opening animation. Keeping 12 px of padding on the popover itself lets the content reach full size before the animation ends.
 
-The account button uses `GlassButton asChild` with `GlassAccordionTrigger`. The `tiles` variant owns the height spring and respects reduced motion. Separate grid rows let the panel bounce closed without pushing the trigger into the card below. Card popovers and package accordions use the kit’s default tempo. Multiple packages can stay open at once. `followGlass` keeps the surrounding cards aligned while they move.
+The account button uses `GlassButton asChild` with `GlassAccordionTrigger`. The summary card already provides the background, so the outer shared usage tile is transparent and has no horizontal padding. This keeps the account and status labels aligned with the plan name. The card count is plain text in the button. Rate, QCI and usage amounts still roll.
+
+The `tiles` variant owns the height spring and respects reduced motion. Separate grid rows let the panel bounce closed without pushing the trigger into the card below. Card popovers and package accordions use the kit’s default tempo. Multiple packages can stay open at once. `followGlass` keeps the surrounding cards aligned while they move.
 
 The usage area sets `data-glass-skip` so the backdrop cache cannot reflect earlier numbers into a moving panel. Screenshot capture waits for the selected tab to settle, expanded panels to release their inline height and closing panels to unmount. Export preserves explicit border radii for WebKit’s SVG renderer.
 

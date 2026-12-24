@@ -12,6 +12,8 @@ import { followGlass } from "@/components/liquid-glass/glass-layer";
 import SharedUsageDetails from "@/features/dashboard/components/SharedUsageDetails.jsx";
 
 const PILL = "inline-flex shrink-0 items-center rounded-full bg-zinc-100 px-2.5 py-1 whitespace-nowrap text-zinc-600 sm:px-3 dark:bg-zinc-800 dark:text-zinc-300";
+// The summary card already provides the background for this accordion.
+const SHARED_OPTICS = { borderAlpha: 0, refraction: 0, saturation: 1 };
 
 export default function StatusSummary({
   currentAccountLabel,
@@ -40,13 +42,13 @@ export default function StatusSummary({
         <GlassButton
           asChild
           size="sm"
-          className="!items-center !gap-1 !px-2.5 !py-0 hover:!no-underline [&>svg]:!mt-0"
+          className="!items-center !gap-1 !rounded-full !px-2.5 !py-0 !text-xs hover:!no-underline [&>svg]:!mt-0 [&>svg]:text-blue-700 dark:[&>svg]:text-blue-300"
         >
           <GlassAccordionTrigger>
             <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
               {number}
               <span className="ml-0.5 shrink-0 border-l border-zinc-300 pl-2 text-blue-700 dark:border-white/20 dark:text-blue-300">
-                <RollingNumber value={sharedUsage.cardCount} /> 张卡共享
+                {sharedUsage.cardCount} 张卡共享
               </span>
             </span>
           </GlassAccordionTrigger>
@@ -101,13 +103,19 @@ export default function StatusSummary({
   return (
     <GlassAccordion
       variant="tiles"
+      blur={0}
+      tint={0}
+      optics={SHARED_OPTICS}
       className="mt-2 sm:mt-3"
       onValueChange={followUsageCards}
     >
       {/* Separate grid rows keep the trigger in its own space during closing overshoot. */}
-      <GlassAccordionItem value="shared-usage" className="app-accordion-tile grid grid-cols-1">
+      <GlassAccordionItem
+        value="shared-usage"
+        className="app-accordion-tile grid grid-cols-1 !border-0 !px-0 !backdrop-filter-none [&>span[aria-hidden]]:shadow-none"
+      >
         {row}
-        <GlassAccordionContent className="flow-root">
+        <GlassAccordionContent className="flow-root !pb-0 !text-zinc-900 dark:!text-zinc-100">
           <SharedUsageDetails usage={sharedUsage} onPackageChange={followUsageCards} />
         </GlassAccordionContent>
       </GlassAccordionItem>

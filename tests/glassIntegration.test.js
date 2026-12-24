@@ -35,6 +35,27 @@ test("主导航与实际页面一一关联，首次加载只有余量页可见",
   assert.doesNotMatch(html, /打开测速设置|每 30 秒自动刷新/);
 });
 
+test("共享入口与套餐状态共用卡片背景，卡数是标签，速率和 QCI 仍可滚动", async (t) => {
+  const vite = await createTestServer(t);
+  const path = "/src/features/dashboard/components/StatusSummary.jsx";
+  const props = { currentAccountLabel: "131****1001", statusText: "已刷新", signedRate: 1000, qciLevel: 9 };
+  const html = await render(vite, path, { ...props, sharedUsage: { cardCount: 5 } });
+  const tile = html.match(/<div\b[^>]*data-slot="accordion-item"[^>]*>/)[0];
+  assert.match(tile, /--glass-accordion-tint:0%/);
+  assert.match(tile, /--glass-accordion-blur:0px/);
+  assert.match(tile, /!px-0\b/);
+  const trigger = html.match(/<button\b[^>]*data-slot="accordion-trigger"[^>]*>.*?<\/button>/s)[0];
+  assert.match(trigger, /aria-expanded="false"/);
+  assert.match(trigger, /!rounded-full\b/);
+  assert.ok(trigger.includes(props.currentAccountLabel));
+  assert.match(trigger.replaceAll("<!-- -->", ""), />5 张卡共享<\//);
+  assert.deepEqual(html.match(/class="t-reel">[^<]+/g), ['class="t-reel">1000', 'class="t-reel">9']);
+
+  const single = await render(vite, path, props);
+  assert.ok(single.includes(props.currentAccountLabel));
+  assert.doesNotMatch(single, /张卡共享|data-slot="accordion-trigger"/);
+});
+
 test("登录、隐私和测速设置通过对话框组件提供有名称的关闭操作", async (t) => {
   const vite = await createTestServer(t);
   for (const [path, label] of [
