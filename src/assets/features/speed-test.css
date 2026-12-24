@@ -59,21 +59,9 @@
 .speed-summary small { font-size: 0.6rem; font-weight: 500; color: var(--color-zinc-400); }
 
 .speed-action {
-  display: inline-flex;
-  min-height: 3rem;
   width: 100%;
   margin-top: clamp(0.7rem, 1.6dvh, 1rem);
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  border-radius: 0.9rem;
-  font-size: 0.875rem;
-  font-weight: 600;
-  transition: transform 160ms ease;
 }
-
-.speed-action:active { transform: scale(0.99); }
-.speed-action:focus-visible { outline: 2px solid var(--app-accent-600); outline-offset: 2px; }
 
 .page-heading__eyebrow {
   margin: 0;
@@ -105,14 +93,13 @@
 @media (max-width: 640px) {
   .speed-page {
     padding-inline: 0.75rem;
-    padding-bottom: 5rem;
+    padding-bottom: 6rem;
   }
   .speed-header { width: min(calc(100% - 0.5rem), 56rem); }
   .speed-main { margin-top: clamp(0.25rem, 1.5dvh, 0.75rem); }
   .speed-network-status, .speed-summary, .speed-action { margin-top: 0.5rem; }
   .speed-status { display: none; }
   .speed-summary { padding-block: 0.45rem; }
-  .speed-action { min-height: 2.75rem; }
 }
 
 @media (max-width: 359px) {
@@ -129,7 +116,6 @@
   .speed-main { margin-top: 0.25rem; }
   .speed-network-status, .speed-summary, .speed-action { margin-top: 0.25rem; }
   .speed-summary { padding-block: 0.3rem; }
-  .speed-action { min-height: 2.5rem; }
   .page-heading__eyebrow { font-size: 0.625rem; line-height: 0.75rem; letter-spacing: 0.14em; }
   .page-heading__title { margin-top: 0; font-size: 1.125rem; line-height: 1.5rem; }
 }
@@ -620,10 +606,10 @@
    Larger text or a smaller visual viewport can still scroll the whole page. */
 @media (orientation: landscape) and (min-width: 480px) and (max-height: 500px) {
   .speed-page {
-    padding: 0.5rem max(1rem, env(safe-area-inset-right)) 4.75rem max(1rem, env(safe-area-inset-left));
+    padding: 0.5rem max(1rem, env(safe-area-inset-right)) 5.25rem max(1rem, env(safe-area-inset-left));
   }
 
-  .speed-main { width: min(100%, 56rem); margin-top: 0.25rem; }
+  .speed-main { width: min(100%, 56rem); margin-top: 0; }
   .speed-core {
     display: grid;
     grid-template-columns: 38% max-content minmax(0, 1fr);
@@ -653,7 +639,6 @@
 @media (min-width: 641px) and (max-height: 360px) {
   .page-heading__eyebrow { line-height: 0.75rem; }
   .page-heading__title { font-size: 1.125rem; line-height: 1.5rem; }
-  .speed-action { min-height: 2.5rem; }
 }
 
 /* Keep long node names inside the trigger while the arrow stays visible. */
@@ -663,6 +648,18 @@
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* UI SDK exposes the space above or below the trigger on the popup.
+   Keep the search field in view and let only the option list scroll. */
+[data-glass-popup][data-slot="select-content"] {
+  --node-list-room: calc(var(--available-height, 100dvh) - 0.75rem);
+}
+
+[data-glass-popup][data-slot="select-content"] > [data-glass-list] {
+  display: flex;
+  flex-direction: column;
+  max-height: var(--node-list-room);
 }
 
 @media (max-width: 359px) {

@@ -12,8 +12,6 @@
   --app-accent-950: #08285b;
   --app-accent: var(--app-accent-600);
   --app-accent-hover: var(--app-accent-700);
-  --app-accent-action: #0a6cff;
-  --app-accent-action-hover: #0058dc;
   --app-accent-soft: var(--app-accent-50);
   --app-accent-soft-dark: var(--app-accent-950);
   --app-accent-contrast: #fff;

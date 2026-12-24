@@ -23,7 +23,7 @@ export default function AccountMenu({ accounts, currentId, onSelect, onAdd, onRe
               key={account.id}
               value={account.id}
               closeOnSelect
-              className="!h-auto min-h-12 !rounded-xl px-2.5 py-2 whitespace-normal"
+              className="min-h-12"
             >
               <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-black/[0.05] text-neutral-500 dark:bg-white/[0.08] dark:text-neutral-400">
                 <UserRound size={16} aria-hidden="true" />
@@ -37,11 +37,11 @@ export default function AccountMenu({ accounts, currentId, onSelect, onAdd, onRe
         </GlassMenuRadioGroup>
       </GlassMenuGroup>
       <GlassMenuSeparator />
-      <GlassMenuItem onSelect={onAdd} className="!h-10 !rounded-xl">
+      <GlassMenuItem onSelect={onAdd}>
         <Plus aria-hidden="true" />添加账号
       </GlassMenuItem>
       {currentId && (
-        <GlassMenuItem destructive onSelect={onRemove} className="!h-10 !rounded-xl">
+        <GlassMenuItem destructive onSelect={onRemove}>
           <LogOut aria-hidden="true" />移除当前账号
         </GlassMenuItem>
       )}

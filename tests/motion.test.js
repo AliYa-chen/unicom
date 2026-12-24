@@ -18,7 +18,7 @@ test("仅玻璃库的动态效果查询接入站内偏好，主题和系统查�
   const vite = await createTestServer(t);
   const modules = [
     "engine.ts", "controls/glass/runtime.ts", "glass-lens.tsx", "glass-counter.tsx", "glass-accordion.tsx",
-    "glass-input.tsx", "glass-sweep.ts", "glass-gather.ts",
+    "glass-input.tsx", "glass-sweep.ts", "glass-gather.ts", "glass-tab-bar.tsx",
   ];
   for (const name of modules) {
     const { code } = await vite.environments.ssr.transformRequest(`/src/components/liquid-glass/${name}`);

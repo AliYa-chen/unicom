@@ -1,7 +1,6 @@
 import { useEffect, useId, useState } from "react";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
-import { PAGE_GLASS_CARD_PROPS } from "@/config/appearance";
 import UsageCard from "@/features/dashboard/components/UsageCard.jsx";
 
 export default function UsageGrid({ cards, loaded }) {
@@ -30,7 +29,6 @@ export default function UsageGrid({ cards, loaded }) {
               </h2>
               <GlassButton
                 size="sm"
-                className="rounded-full"
                 aria-expanded={limitedFlowExpanded}
                 aria-controls={cardsId}
                 onClick={() => setLimitedFlowExpanded((expanded) => !expanded)}
@@ -51,7 +49,7 @@ export default function UsageGrid({ cards, loaded }) {
 
   if (loaded) {
     return (
-      <GlassCard {...PAGE_GLASS_CARD_PROPS} className="p-8 text-center text-sm text-zinc-600 dark:text-zinc-400">
+      <GlassCard surface="clear" className="p-8 text-center text-sm text-zinc-600 dark:text-zinc-400">
         暂无可展示的数据
       </GlassCard>
     );

@@ -1,7 +1,7 @@
-import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
+import { GlassTabBar } from "@/components/liquid-glass/glass-tab-bar";
 import { APP_TABS } from "@/config/appNavigation";
 
-const options = APP_TABS.map(({ value, label, icon }) => ({
+const items = APP_TABS.map(({ value, label, icon }) => ({
   value,
   label,
   icon: (
@@ -11,22 +11,16 @@ const options = APP_TABS.map(({ value, label, icon }) => ({
   ),
 }));
 
-export default function GlassBottomNav({ activeTab, onChange }) {
+export default function GlassBottomNav({ activeTab, onChange, children }) {
   return (
-    <nav
-      className="glass-bottom-nav"
+    <GlassTabBar
       aria-label="主导航"
-      data-glass-skip=""
+      items={items}
+      value={activeTab}
+      onValueChange={onChange}
+      className="glass-bottom-nav"
     >
-      <GlassTabs
-        value={activeTab}
-        options={options}
-        aria-label="主导航"
-        size="lg"
-        className="main-tabs w-full [&_[role=radio]]:min-w-0 [&_[role=radio]]:flex-1 [&_[role=radio]]:px-0"
-        highlightClassName="bg-white shadow-sm ring-1 ring-black/5 dark:bg-[#3a4351] dark:ring-white/10"
-        onValueChange={onChange}
-      />
-    </nav>
+      {children}
+    </GlassTabBar>
   );
 }

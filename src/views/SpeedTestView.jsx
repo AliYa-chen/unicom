@@ -82,16 +82,13 @@ export default function SpeedTestView({
           <div className="flex shrink-0 items-center gap-2">
             <div className="hidden sm:block"><ThemeSelector compact themeMode={themeMode} onThemeChange={onThemeChange} /></div>
             <GlassButton
-              asChild
-              className="!size-10 !px-0"
+              ref={settingsButtonRef}
+              className="w-10 !px-0"
               aria-label="打开测速设置"
               title="测速设置"
               onClick={openSettings}
-            >
-              <button ref={settingsButtonRef} type="button">
-                <Settings2 size={18} aria-hidden="true" />
-              </button>
-            </GlassButton>
+              icon={<Settings2 aria-hidden="true" />}
+            />
           </div>
         </header>
 
@@ -151,8 +148,8 @@ export default function SpeedTestView({
             <GlassButton
               className="speed-action"
               icon={speedTest.isRunning
-                ? <Square size={15} fill="currentColor" aria-hidden="true" />
-                : <Play size={17} fill="currentColor" aria-hidden="true" />}
+                ? <Square fill="currentColor" aria-hidden="true" />
+                : <Play fill="currentColor" aria-hidden="true" />}
               iconPosition="start"
               onClick={speedTest.isRunning ? speedTest.stop : speedTest.start}
             >{actionLabel}</GlassButton>

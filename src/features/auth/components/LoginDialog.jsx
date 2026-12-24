@@ -1,13 +1,18 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import { createPortal } from "react-dom";
 import { LockKeyhole, X } from "lucide-react";
 import ExternalScript from "@/features/auth/components/ExternalScript.jsx";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { GlassActionButton } from "@/components/liquid-glass/glass-action-button";
-import { GlassDialog, GlassDialogContent, GlassDialogDescription, GlassDialogIcon, GlassDialogTitle } from "@/components/liquid-glass/glass-dialog";
+import {
+  GlassDialog,
+  GlassDialogClose,
+  GlassDialogContent,
+  GlassDialogDescription,
+  GlassDialogIcon,
+  GlassDialogTitle,
+} from "@/components/liquid-glass/glass-dialog";
 import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
-import { modalGlassProps } from "@/components/appearance/overlayGlass";
 import { createInputController } from "@ui-sdk/react/input";
 import { fetchUsage } from "@/api/unicomApi";
 import { useLoginFlow } from "@/features/auth/hooks/useLoginFlow";
@@ -16,7 +21,6 @@ import { getErrorMessage } from "@/utils/errors";
 
 const DEFAULT_VIEWPORT = Object.freeze({ height: "100dvh" });
 const LOGIN_ACTION_REJECTED = Symbol("login-action-rejected");
-const LOGIN_SUCCESS_COLORS = ["#009646", "#35ba00", "#8ceb5a", "#c4ff78"];
 
 export default function LoginDialog({
   open = false,
@@ -34,20 +38,14 @@ export default function LoginDialog({
   const phoneInputId = useId();
   const codeInputId = useId();
   const tokenInputId = useId();
-  const closeButtonRef = useRef(null);
   const loginActionButtonRef = useRef(null);
-  const dialogContentRef = useRef(null);
   const scrollContainerRef = useRef(null);
   const [phoneInputController] = useState(createInputController);
   const [codeInputController] = useState(createInputController);
   const [tokenInputController] = useState(createInputController);
   const privacyButtonRef = useRef(null);
-  const previouslyFocusedElement = useRef(null);
-  const wasOpen = useRef(false);
   const pendingCredentialsRef = useRef(null);
   const tokenValidationControllerRef = useRef(null);
-  const focusInitialControlRef = useRef(null);
-  const returnFocusTargetRef = useRef(returnFocusTarget);
   const [viewport, setViewport] = useState(DEFAULT_VIEWPORT);
   const [contentScrollable, setContentScrollable] = useState(false);
 
@@ -78,30 +76,6 @@ export default function LoginDialog({
     onCaptchaScriptLoad,
     onCaptchaScriptError,
   } = useLoginFlow(open);
-
-  const focusFirstControl = useCallback(() => {
-    if (canClose) closeButtonRef.current?.focus();
-    else {
-      const tabOption = dialogContentRef.current?.querySelector('[role="radiogroup"] [role="radio"]');
-      if (tabOption instanceof HTMLElement) tabOption.focus();
-      else dialogContentRef.current?.focus();
-    }
-  }, [canClose]);
-
-  const focusInitialControl = useCallback(() => {
-    const shouldFocusInput = typeof window !== "undefined"
-      && window.matchMedia?.("(hover: hover) and (pointer: fine)").matches;
-    if (shouldFocusInput) {
-      const inputController = mode === "token" ? tokenInputController : phoneInputController;
-      if (inputController) {
-        inputController.focus();
-        return;
-      }
-    }
-    focusFirstControl();
-  }, [focusFirstControl, mode, phoneInputController, tokenInputController]);
-  focusInitialControlRef.current = focusInitialControl;
-  returnFocusTargetRef.current = returnFocusTarget;
 
   const updateVisualViewport = useCallback(() => {
     if (typeof window === "undefined" || !window.visualViewport) {
@@ -168,33 +142,8 @@ export default function LoginDialog({
   }, [captchaScriptRequested, mode, message, open, viewport.height]);
 
   useEffect(() => {
-    if (open) {
-      wasOpen.current = true;
-      previouslyFocusedElement.current = typeof HTMLElement !== "undefined"
-        && document.activeElement instanceof HTMLElement
-        ? document.activeElement
-        : null;
-      focusInitialControlRef.current?.();
-      return;
-    }
-
-    if (!wasOpen.current) return;
-    wasOpen.current = false;
-    const preferredTarget = returnFocusTargetRef.current;
-    const focusTarget = preferredTarget?.isConnected
-      ? preferredTarget
-      : previouslyFocusedElement.current;
-    previouslyFocusedElement.current = null;
-    if (focusTarget?.isConnected) focusTarget.focus({ preventScroll: true });
-  }, [open]);
-
-  useEffect(() => {
     if (open) setMessage(notice);
   }, [notice, open, setMessage]);
-
-  const close = useCallback(() => {
-    if (canClose) onOpenChange?.(false);
-  }, [canClose, onOpenChange]);
 
   const handleDialogOpenChange = useCallback((nextOpen) => {
     if (nextOpen || canClose) onOpenChange?.(nextOpen);
@@ -263,20 +212,19 @@ export default function LoginDialog({
       ? `${smsCountdown}s`
       : "获取验证码";
 
-  return createPortal((
+  return (
     <GlassDialog
       open={open}
       onOpenChange={handleDialogOpenChange}
+      container={typeof document === "undefined" ? undefined : document.body}
       dismissible={canClose}
       closeOnOutsidePress={false}
-      modal
     >
       <GlassDialogContent
-        {...modalGlassProps(dialogContentRef)}
-        initialFocus="content"
-        finalFocus="none"
-        className="!w-[min(28rem,calc(100%-2rem))] !max-h-[calc(100dvh-2rem)] !gap-4"
-        tabIndex={-1}
+        initialFocus={globalThis.matchMedia?.("(hover: hover) and (pointer: fine)").matches
+          ? () => document.getElementById(mode === "token" ? tokenInputId : phoneInputId)
+          : "content"}
+        finalFocus={() => returnFocusTarget?.isConnected ? returnFocusTarget : undefined}
         style={{ maxHeight: `calc(${viewport.height} - 2rem)` }}
       >
         <div
@@ -286,11 +234,11 @@ export default function LoginDialog({
         >
           <div className="flex min-w-0 items-start justify-between gap-3">
             <div className="flex min-w-0 items-center gap-3">
-              <GlassDialogIcon className="size-10 rounded-full">
+              <GlassDialogIcon>
                 <LockKeyhole aria-hidden="true" />
               </GlassDialogIcon>
               <div className="min-w-0">
-                <GlassDialogTitle id={titleId} className="text-lg tracking-tight">
+                <GlassDialogTitle id={titleId}>
                   {isAddingAccount ? "添加账号" : "登录联通账号"}
                 </GlassDialogTitle>
                 <GlassDialogDescription className="mt-1 text-xs">
@@ -299,16 +247,9 @@ export default function LoginDialog({
               </div>
             </div>
             {canClose ? (
-              <button
-                ref={closeButtonRef}
-                type="button"
-                className="relative z-[70] inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-neutral-200/70 bg-white/70 text-neutral-600 shadow-sm transition-colors hover:bg-white hover:text-neutral-950 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3291FF] dark:border-white/15 dark:bg-white/10 dark:text-neutral-200 dark:hover:bg-white/15 dark:hover:text-white"
-                aria-label="关闭登录窗口"
-                title="关闭"
-                onClick={close}
-              >
-                <X size={18} aria-hidden="true" />
-              </button>
+              <GlassDialogClose className="relative z-[70] w-12 shrink-0 !px-0" aria-label="关闭登录窗口" title="关闭">
+                <X aria-hidden="true" />
+              </GlassDialogClose>
             ) : (
               <span className="inline-flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-current/10">
                 <LockKeyhole size={18} aria-hidden="true" />
@@ -321,8 +262,7 @@ export default function LoginDialog({
               value={mode}
               onValueChange={(nextMode) => void handleSelectMode(nextMode)}
               aria-label="登录方式"
-              size="md"
-              className="w-full"
+              className="w-full [&_[role=radio]]:flex-1"
               options={[
                 { value: "sms", label: "手机验证" },
                 { value: "token", label: "Token" },
@@ -342,11 +282,9 @@ export default function LoginDialog({
                     inputMode="numeric"
                     autoComplete="tel"
                     maxLength={11}
-                    size="md"
-                    optics={{ shadow: 0 }}
-                    className="w-full min-w-0 max-w-full"
-                    inputClassName="text-base"
+                    className="w-full min-w-0"
                     placeholder="11位手机号"
+                    clearLabel="清空手机号"
                   />
                 </div>
 
@@ -363,73 +301,51 @@ export default function LoginDialog({
                       inputMode="numeric"
                       autoComplete="one-time-code"
                       maxLength={6}
-                      size="md"
-                      optics={{ shadow: 0 }}
-                      className="w-full min-w-0 max-w-full"
-                      inputClassName="text-base"
+                      className="w-full min-w-0"
                       placeholder="6位验证码"
+                      clearLabel="清空验证码"
                     />
                     <GlassButton
                       className="w-full min-[360px]:w-[116px]"
                       disabled={smsLoading || loginLoading || smsCountdown > 0 || !phoneIsValid}
-                      onClick={() => void handleRequestCode()}
+                      onClick={handleRequestCode}
                     >
                       {smsButtonLabel}
                     </GlassButton>
                   </div>
                 </div>
-
-                <GlassActionButton
-                  ref={loginActionButtonRef}
-                  size="lg"
-                  resetKey={`${open}:${mode}`}
-                  material="tinted"
-                  pendingLabel="正在登录"
-                  successLabel="登录成功"
-                  errorLabel="登录失败，点击重试"
-                  onAction={handleLoginAction}
-                  onActionError={handleLoginActionError}
-                  sweep={{ from: "center", colors: LOGIN_SUCCESS_COLORS, change: handleLoginSuccess }}
-                  className="mt-1 w-full bg-[#0a6cff] text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] data-[state=success]:text-neutral-950 dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-neutral-950"
-                  disabled={smsLoading || !phoneIsValid || !code}
-                >
-                  立即登录
-                </GlassActionButton>
               </>
             ) : (
-              <>
-                <div className="min-w-0 space-y-1">
-                  <label htmlFor={tokenInputId} className="block text-xs font-medium text-neutral-600 dark:text-neutral-300">ecs_token</label>
-                  <GlassInput
-                    id={tokenInputId}
-                    controller={tokenInputController}
-                    value={token}
-                    onValueChange={setToken}
-                    type="text"
-                    size="md"
-                    optics={{ shadow: 0 }}
-                    className="w-full min-w-0 max-w-full"
-                    inputClassName="text-base"
-                    placeholder={saveAccountsInBrowser ? "粘贴你的 ecs_token（会保存在当前浏览器）" : "粘贴你的 ecs_token（本次会话使用）"}
-                  />
-                </div>
-                <GlassActionButton
-                  size="lg"
-                  resetKey={`${open}:${mode}`}
-                  material="tinted"
-                  pendingLabel="正在登录"
-                  successLabel="登录成功"
-                  errorLabel="登录失败，点击重试"
-                  onAction={handleLoginAction}
-                  onActionError={handleLoginActionError}
-                  sweep={{ from: "center", colors: LOGIN_SUCCESS_COLORS, change: handleLoginSuccess }}
-                  className="mt-1 w-full bg-[#0a6cff] text-white transition-colors duration-300 data-[state=success]:bg-[#30d158] data-[state=success]:text-neutral-950 dark:bg-white dark:text-neutral-900 dark:data-[state=success]:bg-[#30d158] dark:data-[state=success]:text-neutral-950"
-                  disabled={smsLoading || !tokenIsValid}
-                >
-                  使用该 ecs_token 登录
-                </GlassActionButton>
-              </>
+              <div className="min-w-0 space-y-1">
+                <label htmlFor={tokenInputId} className="block text-xs font-medium text-neutral-600 dark:text-neutral-300">ecs_token</label>
+                <GlassInput
+                  id={tokenInputId}
+                  controller={tokenInputController}
+                  value={token}
+                  onValueChange={setToken}
+                  type="text"
+                  className="w-full min-w-0"
+                  clearLabel="清空 Token"
+                  placeholder={saveAccountsInBrowser ? "粘贴你的 ecs_token（会保存在当前浏览器）" : "粘贴你的 ecs_token（本次会话使用）"}
+                />
+              </div>
             )}
+
+            <GlassActionButton
+              ref={loginActionButtonRef}
+              size="lg"
+              resetKey={`${open}:${mode}`}
+              pendingLabel="正在登录"
+              successLabel="登录成功"
+              errorLabel="登录失败，点击重试"
+              onAction={handleLoginAction}
+              onActionError={handleLoginActionError}
+              sweep={{ change: handleLoginSuccess }}
+              className="mt-1 w-full"
+              disabled={smsLoading || (mode === "sms" ? !phoneIsValid || !code : !tokenIsValid)}
+            >
+              {mode === "sms" ? "立即登录" : "使用该 ecs_token 登录"}
+            </GlassActionButton>
 
             {message && (
               <div
@@ -472,5 +388,5 @@ export default function LoginDialog({
         </div>
       </GlassDialogContent>
     </GlassDialog>
-  ), document.body);
+  );
 }

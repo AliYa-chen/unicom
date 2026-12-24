@@ -1,5 +1,6 @@
 import { lazy, Suspense, useCallback, useEffect, useState } from "react";
 import { whenSettled } from "@/components/liquid-glass/glass-layer";
+import { GlassTabBarPanel } from "@/components/liquid-glass/glass-tab-bar";
 import GlassBottomNav from "@/layouts/GlassBottomNav.jsx";
 import SpotlightBackground from "@/layouts/SpotlightBackground.jsx";
 import PrivacyModal from "@/features/privacy/components/PrivacyModal.jsx";
@@ -9,6 +10,12 @@ import { useAccountStore, useAppSettings } from "@/store/AppProviders.jsx";
 const DashboardView = lazy(() => import("@/views/DashboardView.jsx"));
 const SpeedTestView = lazy(() => import("@/views/SpeedTestView.jsx"));
 const SettingsView = lazy(() => import("@/views/SettingsView.jsx"));
+
+// GlassTabBar passes className to the floating bar but has no data-* prop.
+// Omit only that bar from the glass painted into cards and shared images.
+function excludeBarFromBackdrops(root) {
+  root?.querySelector(".glass-bottom-nav")?.setAttribute("data-glass-skip", "");
+}
 
 export default function AppLayout() {
   const { isDark, ...settings } = useAppSettings();
@@ -64,50 +71,54 @@ export default function AppLayout() {
     >
       <SpotlightBackground active={isDark && !settings.motionDisabled} paused={modalOpen || settings.motionDisabled} />
       <div
+        ref={excludeBarFromBackdrops}
         className="relative z-[2]"
         inert={modalOpen}
         aria-hidden={modalOpen ? "true" : undefined}
       >
-        <Suspense fallback={null}>
-          {visitedTabs.has("usage") && (
-            <div className="usage-page-shell" hidden={activeTab !== "usage"}>
-              <DashboardView
-                active={activeTab === "usage"}
-                loginOpen={loginOpen}
-                onLoginOpenChange={setLoginOpen}
-                onOpenPrivacy={openPrivacy}
-              />
-            </div>
-          )}
-          {visitedTabs.has("speed") && (
-            <div hidden={activeTab !== "speed"}>
-              <SpeedTestView
-                active={activeTab === "speed"}
-                settingsOpen={speedSettingsOpen}
-                onSettingsOpenChange={setSpeedSettingsOpen}
-                themeMode={settings.themeMode}
-                onThemeChange={settings.setTheme}
-              />
-            </div>
-          )}
-          {visitedTabs.has("settings") && (
-            <div hidden={activeTab !== "settings"}>
-              <SettingsView
-                active={activeTab === "settings"}
-                themeMode={settings.themeMode}
-                onThemeChange={settings.setTheme}
-                saveAccountsInBrowser={account.saveAccountsInBrowser}
-                onSaveAccountsChange={account.setSaveAccountsInBrowser}
-                autoRefresh={settings.autoRefresh}
-                onAutoRefreshChange={settings.setAutoRefresh}
-                isDark={isDark}
-                onOpenPrivacy={openPrivacy}
-              />
-            </div>
-          )}
-        </Suspense>
+        <GlassBottomNav activeTab={activeTab} onChange={changeTab}>
+          <GlassTabBarPanel value="usage" className="usage-page-shell">
+            <Suspense fallback={null}>
+              {visitedTabs.has("usage") && (
+                <DashboardView
+                  active={activeTab === "usage"}
+                  loginOpen={loginOpen}
+                  onLoginOpenChange={setLoginOpen}
+                  onOpenPrivacy={openPrivacy}
+                />
+              )}
+            </Suspense>
+          </GlassTabBarPanel>
+          <GlassTabBarPanel value="speed">
+            <Suspense fallback={null}>
+              {visitedTabs.has("speed") && (
+                <SpeedTestView
+                  active={activeTab === "speed"}
+                  settingsOpen={speedSettingsOpen}
+                  onSettingsOpenChange={setSpeedSettingsOpen}
+                  themeMode={settings.themeMode}
+                  onThemeChange={settings.setTheme}
+                />
+              )}
+            </Suspense>
+          </GlassTabBarPanel>
+          <GlassTabBarPanel value="settings">
+            <Suspense fallback={null}>
+              {visitedTabs.has("settings") && (
+                <SettingsView
+                  themeMode={settings.themeMode}
+                  onThemeChange={settings.setTheme}
+                  saveAccountsInBrowser={account.saveAccountsInBrowser}
+                  onSaveAccountsChange={account.setSaveAccountsInBrowser}
+                  autoRefresh={settings.autoRefresh}
+                  onAutoRefreshChange={settings.setAutoRefresh}
+                  onOpenPrivacy={openPrivacy}
+                />
+              )}
+            </Suspense>
+          </GlassTabBarPanel>
+        </GlassBottomNav>
       </div>
-      {!modalOpen && <GlassBottomNav activeTab={activeTab} onChange={changeTab} />}
       <div id="app-top-modal-root" className="relative z-[130]" />
       <PrivacyModal
         open={privacyOpen}

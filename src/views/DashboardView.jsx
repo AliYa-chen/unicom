@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, LoaderCircle, LogIn, RefreshCw, UserRound, UsersRound } from "lucide-react";
 import LoginDialog from "@/features/auth/components/LoginDialog.jsx";
 import ThemeSelector from "@/components/appearance/ThemeSelector.jsx";
-import { isolateOverlayButtons } from "@/components/appearance/overlayGlass";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import {
   GlassButtonGroup,
@@ -16,7 +15,6 @@ import {
   GlassMenuContent,
   GlassMenuTrigger,
 } from "@/components/liquid-glass/glass-menu";
-import { PAGE_GLASS_CARD_PROPS } from "@/config/appearance";
 import AccountMenu from "@/features/dashboard/components/AccountMenu.jsx";
 import PackageSummaryCard from "@/features/dashboard/components/PackageSummaryCard.jsx";
 import UsageGrid from "@/features/dashboard/components/UsageGrid.jsx";
@@ -34,7 +32,7 @@ export default function DashboardView({
   const { isDark, autoRefresh, themeMode, setTheme } = useAppSettings();
   const [loginNotice, setLoginNotice] = useState("");
   const [accountMenuOpen, setAccountMenuOpen] = useState(false);
-  const [toastQueue] = useState(() => createToaster({ duration: 2800 }));
+  const [toastQueue] = useState(() => createToaster());
   const captureTargetRef = useRef(null);
   const downloadLinkRef = useRef(null);
   const accountMenuButtonRef = useRef(null);
@@ -42,13 +40,12 @@ export default function DashboardView({
   const loginReturnFocusTargetRef = useRef(null);
   const tokenSingleClickTimerRef = useRef(null);
 
-  const showToast = useCallback((message, kind = "ok", duration = 2800) => {
+  const showToast = useCallback((message, kind = "ok") => {
     if (!message) return;
-    const options = { duration: duration > 0 ? duration : 2800 };
     const text = String(message);
-    if (kind === "error") toastQueue.error(text, options);
-    else if (kind === "download") toastQueue.info(text, options);
-    else toastQueue.success(text, options);
+    if (kind === "error") toastQueue.error(text);
+    else if (kind === "download") toastQueue.info(text);
+    else toastQueue.success(text);
   }, [toastQueue]);
 
   const requireLogin = useCallback((message = "") => {
@@ -188,7 +185,7 @@ export default function DashboardView({
         <nav className="flex min-w-0 shrink-0 items-center justify-end gap-2" aria-label="余量页面操作">
           <div className="hidden sm:block"><ThemeSelector compact themeMode={themeMode} onThemeChange={setTheme} /></div>
           {hasAccounts && (
-            <GlassButtonGroup aria-label="套餐操作" className="bg-[var(--app-accent-700)] text-white">
+            <GlassButtonGroup aria-label="套餐操作">
               <GlassButtonGroupItem
                 disabled={dashboard.isLoading}
                 aria-label="刷新套餐余量"
@@ -210,7 +207,7 @@ export default function DashboardView({
           )}
           <div className="relative shrink-0">
             <GlassMenu open={accountMenuOpen} onOpenChange={setAccountMenuOpen}>
-              <GlassMenuTrigger ref={accountMenuButtonRef} aria-label="账号管理" className="!h-10 !w-10 !px-0 rounded-xl">
+              <GlassMenuTrigger ref={accountMenuButtonRef} aria-label="账号管理" className="w-12 !px-0">
                 <UsersRound aria-hidden="true" />
               </GlassMenuTrigger>
               <GlassMenuContent
@@ -249,7 +246,7 @@ export default function DashboardView({
             </>
           ) : (
             <section className="relative isolate w-full min-w-0" aria-labelledby="logged-out-title">
-              <GlassCard {...PAGE_GLASS_CARD_PROPS} className="flex flex-col gap-7 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10">
+              <GlassCard surface="clear" className="flex flex-col gap-7 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10">
                 <div className="max-w-xl">
                   <span className="inline-flex h-11 w-11 items-center justify-center rounded-2xl bg-blue-50 text-blue-600 dark:bg-blue-400/10 dark:text-blue-300"><UserRound size={21} aria-hidden="true" /></span>
                   <h1 id="logged-out-title" className="mt-5 text-2xl font-semibold tracking-tight sm:text-3xl">登录后查看套餐余量</h1>
@@ -260,9 +257,7 @@ export default function DashboardView({
                 <GlassButton
                   ref={loggedOutLoginButtonRef}
                   size="lg"
-                  material="tinted"
-                  className="rounded-full bg-[#0a6cff] text-white"
-                  icon={<LogIn size={18} aria-hidden="true" />}
+                  icon={<LogIn aria-hidden="true" />}
                   iconPosition="start"
                   onClick={() => showLogin(loggedOutLoginButtonRef.current)}
                 >登录联通账号</GlassButton>
@@ -286,11 +281,9 @@ export default function DashboardView({
       />
       <GlassToaster
         toaster={toastQueue}
-        title={<span ref={isolateOverlayButtons}>通知</span>}
+        title="通知"
         aria-label="通知"
-        side="top"
         align="center"
-        tint={0.9}
         labels={{ less: "收起", clear: "清除" }}
       />
     </div>

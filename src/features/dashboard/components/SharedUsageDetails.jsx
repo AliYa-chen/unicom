@@ -9,8 +9,6 @@ import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { USAGE_KINDS } from "@/features/dashboard/config/usageKinds";
 import { formatSharedAmount } from "@/features/dashboard/domain/sharedUsage";
 
-const PACKAGE_OPTICS = { borderAlpha: 0.09, refraction: 0.15, dark: { borderAlpha: 0.14 } };
-
 function MemberNumber({ member }) {
   return (
     <span className="inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap tabular-nums">
@@ -64,10 +62,10 @@ function PackageUsage({ kind, pack }) {
   if (!pack.members.length) return <div className={`${row} px-3 py-2.5`}>{label}</div>;
   return (
     <GlassAccordionItem value={pack.id} className="shared-usage-tile grid grid-cols-1 !px-3">
-      <GlassAccordionTrigger className="!min-w-0 !items-center !gap-2 !font-medium hover:!no-underline [&>svg]:!mt-0">
+      <GlassAccordionTrigger className="min-w-0 !items-center !gap-2 [&>svg]:!mt-0">
         <span className={`${row} min-w-0 flex-1`}>{label}</span>
       </GlassAccordionTrigger>
-      <GlassAccordionContent className="!text-zinc-900 dark:!text-zinc-100">
+      <GlassAccordionContent>
         <dl className="space-y-2 border-t border-zinc-200 pt-2.5 text-xs dark:border-white/10">
           {pack.members.map((member) => (
             <div key={member.id} className="flex items-center justify-between gap-2">
@@ -160,9 +158,6 @@ export default function SharedUsageDetails({ usage, onPackageChange }) {
             key={kind}
             variant="tiles"
             multiple
-            blur={0}
-            tint={0.16}
-            optics={PACKAGE_OPTICS}
             className="mt-2"
             onValueChange={onPackageChange}
           >

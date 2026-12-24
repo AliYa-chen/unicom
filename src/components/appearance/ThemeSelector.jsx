@@ -68,11 +68,10 @@ export default function ThemeSelector({ themeMode, onThemeChange, compact = fals
     <div ref={groupRef} data-sweep-keep="" className={compact ? "w-fit" : "w-full"}>
       <GlassTabs
         aria-label="外观主题"
-        size="md"
         value={themeMode}
         onValueChange={selectTheme}
         options={options}
-        className={`rounded-full ${compact ? "" : "w-full justify-between"}`}
+        className={compact ? undefined : "w-full [&_[role=radio]]:flex-1 [&_[role=radio]]:px-1"}
       />
     </div>
   );

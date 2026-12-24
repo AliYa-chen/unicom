@@ -19,21 +19,13 @@
   gap: 1rem;
 }
 
-.settings-preference-row > [data-theme] {
+.settings-preference-row > div {
   display: flex;
   width: 100%;
   justify-content: space-between;
 }
 
-.settings-preference-row > [data-theme] > label {
+.settings-preference-row > div > label {
   min-width: 0;
   flex: 1;
-}
-
-.settings-preference-row label > span + span {
-  color: var(--color-zinc-600);
-}
-
-.dark .settings-preference-row label > span + span {
-  color: var(--color-zinc-400);
 }

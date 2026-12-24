@@ -11,7 +11,6 @@ import { followGlass } from "@/components/liquid-glass/glass-layer";
 import SharedUsageDetails from "@/features/dashboard/components/SharedUsageDetails.jsx";
 
 const PILL = "inline-flex shrink-0 items-center rounded-full bg-zinc-100 px-2.5 py-1 whitespace-nowrap text-zinc-600 sm:px-3 dark:bg-zinc-800 dark:text-zinc-300";
-const SHARED_OPTICS = { borderAlpha: 0, refraction: 0, saturation: 1 };
 
 export default function StatusSummary({
   currentAccountLabel,
@@ -40,7 +39,7 @@ export default function StatusSummary({
         <GlassButton
           asChild
           size="sm"
-          className="!items-center !gap-1 !rounded-full !px-2.5 !py-0 !text-xs hover:!no-underline [&>svg]:!mt-0 [&>svg]:text-blue-700 dark:[&>svg]:text-blue-300"
+          className="!items-center !gap-1 !px-2.5 !py-0 hover:!no-underline [&>svg]:!mt-0"
         >
           <GlassAccordionTrigger>
             <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
@@ -89,17 +88,13 @@ export default function StatusSummary({
   return (
     <GlassAccordion
       variant="tiles"
-      bounce
-      blur={0}
-      tint={0}
-      optics={SHARED_OPTICS}
       className="mt-2 sm:mt-3"
       onValueChange={followUsageCards}
     >
       {/* Separate grid rows keep the trigger in its own space during closing overshoot. */}
-      <GlassAccordionItem value="shared-usage" className="shared-usage-tile grid grid-cols-1 !px-0">
+      <GlassAccordionItem value="shared-usage" className="shared-usage-tile grid grid-cols-1">
         {row}
-        <GlassAccordionContent className="flow-root !pb-0 !text-zinc-900 dark:!text-zinc-100">
+        <GlassAccordionContent className="flow-root">
           <SharedUsageDetails usage={sharedUsage} onPackageChange={followUsageCards} />
         </GlassAccordionContent>
       </GlassAccordionItem>

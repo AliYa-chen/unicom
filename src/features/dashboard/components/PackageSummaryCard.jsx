@@ -1,5 +1,4 @@
 import { GlassCard } from "@/components/liquid-glass/glass-card";
-import { PAGE_GLASS_CARD_PROPS } from "@/config/appearance";
 import StatusSummary from "@/features/dashboard/components/StatusSummary.jsx";
 
 export default function PackageSummaryCard({
@@ -17,7 +16,7 @@ export default function PackageSummaryCard({
 }) {
   return (
     <section className="w-full min-w-0" aria-label="套餐概览">
-      <GlassCard {...PAGE_GLASS_CARD_PROPS} className="w-full min-w-0 p-3 min-[360px]:p-4 sm:p-6">
+      <GlassCard surface="clear" className="w-full min-w-0 p-3 min-[360px]:p-4 sm:p-6">
         <h1 className="min-w-0 text-[clamp(0.75rem,4.2vw,1.125rem)] leading-tight font-semibold tracking-tight min-[400px]:text-xl sm:text-2xl">
           <button
             type="button"

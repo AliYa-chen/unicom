@@ -65,7 +65,7 @@ export default function UsageDetails({ card }) {
             </GlassPopoverClose>
           </div>
           <div className="flex flex-wrap items-center justify-between gap-1">
-            <GlassPopoverDescription className="!mt-0 !text-xs">
+            <GlassPopoverDescription className="!mt-0">
               {description}
             </GlassPopoverDescription>
             {units.length > 1 && (

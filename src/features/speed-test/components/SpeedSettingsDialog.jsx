@@ -13,6 +13,7 @@ import {
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import {
   GlassDialog,
+  GlassDialogClose,
   GlassDialogContent,
   GlassDialogDescription,
   GlassDialogTitle,
@@ -21,11 +22,9 @@ import { GlassInput } from "@/components/liquid-glass/glass-input";
 import { GlassSelect } from "@/components/liquid-glass/glass-select";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
-import { modalGlassProps } from "@/components/appearance/overlayGlass";
 import { SPEED_TEST_MAX_THREADS, SPEED_TEST_MIN_THREADS } from "@/features/speed-test/config/speedTest";
 
 const THREAD_PRESETS = Object.freeze([4, 8, 16, 32]);
-const INPUT_OPTICS = { shadow: 0.45, shadowSoftness: 1.5, shadowOffset: 1 };
 
 function SpeedSettingsSection({ headingId, title, icon, aside, children }) {
   return (
@@ -65,19 +64,15 @@ export default function SpeedSettingsDialog({
   const [customUrl, setCustomUrl] = useState("");
   const [addOpen, setAddOpen] = useState(false);
 
-  const close = () => onOpenChange(false);
-
   useEffect(() => {
     if (!active && open) onOpenChange(false);
   }, [active, onOpenChange, open]);
 
-  const selectOptions = nodeGroups.flatMap((group) => group.options.map((node) => {
-    const label = nodeGroups.length > 1 ? `${group.label} · ${node.label}` : node.label;
-    return {
-      value: node.value,
-      label: <span className="min-w-0 truncate" title={label}>{label}</span>,
-    };
-  }));
+  const selectOptions = nodeGroups.flatMap((group) => group.options.map(({ value, label }) => ({
+    value,
+    label,
+    group: group.label,
+  })));
 
   function saveCustomNode(event) {
     event.preventDefault();
@@ -94,28 +89,21 @@ export default function SpeedSettingsDialog({
       open={open}
       onOpenChange={onOpenChange}
       closeOnOutsidePress={false}
-      modal
     >
       <GlassDialogContent
-        {...modalGlassProps()}
-        className="!w-[min(32rem,calc(100%-2rem))] !gap-0 !p-0 !rounded-[30px]"
-        initialFocus="auto"
+        className="!w-[min(32rem,calc(100%-2rem))] !gap-0 !p-0"
         finalFocus={() => (returnFocusTarget?.isConnected ? returnFocusTarget : undefined)}
         container={typeof document === "undefined" ? undefined : document.querySelector("#app-top-modal-root") || undefined}
         aria-labelledby={titleId}
       >
         <header className="flex shrink-0 items-center justify-between gap-3 border-b border-black/10 px-5 py-4 sm:px-6 dark:border-white/10">
           <div className="min-w-0">
-            <GlassDialogTitle id={titleId} className="!text-lg">测速设置</GlassDialogTitle>
+            <GlassDialogTitle id={titleId}>测速设置</GlassDialogTitle>
             <GlassDialogDescription className="!mt-0.5 !text-xs">节点和线程设置即时生效</GlassDialogDescription>
           </div>
-          <GlassButton
-            type="button"
-            className="!size-10 !px-0"
-            aria-label="关闭测速设置"
-            onClick={close}
-            icon={<X size={18} aria-hidden="true" />}
-          />
+          <GlassDialogClose className="w-12 shrink-0 !px-0" aria-label="关闭测速设置">
+            <X aria-hidden="true" />
+          </GlassDialogClose>
         </header>
 
         <div className="mx-1 mb-4 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin]">
@@ -129,6 +117,8 @@ export default function SpeedSettingsDialog({
                 className="speed-node-select mt-3 min-w-0 !w-full !gap-0"
                 label={<span className="sr-only">测速节点</span>}
                 placeholder="选择测速节点"
+                search="搜索节点或分组"
+                empty="未找到匹配的节点"
                 options={selectOptions}
                 value={selectedUrl}
                 onValueChange={(value) => { if (value) onSelectedUrlChange(value); }}
@@ -137,7 +127,7 @@ export default function SpeedSettingsDialog({
                 <div className="mt-2 flex items-center justify-between gap-2 text-[11px] text-zinc-500 dark:text-zinc-400" role="status">
                   <span>{nodeListLoading ? "正在更新节点列表…" : nodeListError}</span>
                   {nodeListError && !nodeListLoading && (
-                    <GlassButton type="button" size="sm" className="shrink-0" onClick={onRefreshNodes}>重新获取</GlassButton>
+                    <GlassButton size="sm" className="shrink-0" onClick={onRefreshNodes}>重新获取</GlassButton>
                   )}
                 </div>
               )}
@@ -162,8 +152,6 @@ export default function SpeedSettingsDialog({
                     value={String(threadCount)}
                     onValueChange={onThreadCountChange}
                     clearable={false}
-                    optics={INPUT_OPTICS}
-                    size="md"
                     className="w-[4.5rem]"
                     inputClassName="text-center font-semibold tabular-nums"
                   />
@@ -177,10 +165,8 @@ export default function SpeedSettingsDialog({
                   onChange={onThreadCountChange}
                   min={SPEED_TEST_MIN_THREADS}
                   max={SPEED_TEST_MAX_THREADS}
-                  step={1}
                   label="测速线程数"
                   showValue={false}
-                  size="md"
                 />
               </div>
               <div className="flex items-center justify-between px-1 text-xs text-zinc-500 dark:text-zinc-400">
@@ -208,10 +194,8 @@ export default function SpeedSettingsDialog({
               icon={<Link2 size={18} />}
               aside={(
                 <GlassButton
-                  type="button"
                   size="sm"
-                  className="!px-3"
-                  icon={addOpen ? <ChevronUp size={16} aria-hidden="true" /> : <Plus size={16} aria-hidden="true" />}
+                  icon={addOpen ? <ChevronUp aria-hidden="true" /> : <Plus aria-hidden="true" />}
                   iconPosition="start"
                   aria-label={addOpen ? "收起添加节点" : "添加节点"}
                   aria-expanded={addOpen}
@@ -225,8 +209,8 @@ export default function SpeedSettingsDialog({
                   {customNodes.map((node) => (
                     <li key={node.id} className="flex min-w-0 items-center gap-2">
                       <GlassButton
-                        type="button"
-                        className="!h-auto min-w-0 flex-1 !justify-start !rounded-2xl !px-3 !py-2 text-left"
+                        size="lg"
+                        className="min-w-0 flex-1 !justify-start text-left"
                         aria-pressed={selectedUrl === node.value}
                         onClick={() => onSelectedUrlChange(node.value)}
                       >
@@ -239,11 +223,11 @@ export default function SpeedSettingsDialog({
                         </span>
                       </GlassButton>
                       <GlassButton
-                        type="button"
-                        className="!size-9 !px-0 text-rose-600 dark:text-rose-300"
+                        size="lg"
+                        className="w-12 !px-0 text-rose-600 dark:text-rose-300"
                         aria-label={`删除 ${node.label}`}
                         onClick={() => onDeleteCustomNode(node.id)}
-                        icon={<Trash2 size={16} aria-hidden="true" />}
+                        icon={<Trash2 aria-hidden="true" />}
                       />
                     </li>
                   ))}
@@ -260,9 +244,7 @@ export default function SpeedSettingsDialog({
                       type="text"
                       maxLength={40}
                       clearLabel="清空节点名称"
-                      optics={INPUT_OPTICS}
                       className="w-full"
-                      inputClassName="text-base"
                       placeholder="例如：自建测速文件"
                       autoComplete="off"
                     />
@@ -275,16 +257,14 @@ export default function SpeedSettingsDialog({
                       onValueChange={setCustomUrl}
                       type="url"
                       clearLabel="清空文件地址"
-                      optics={INPUT_OPTICS}
                       className="w-full"
-                      inputClassName="text-base"
                       placeholder="https://a.test/file.bin"
                       autoComplete="url"
                     />
                   </div>
                   <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-zinc-400">HTTPS 页面无法请求 HTTP 地址；目标服务器还需要允许浏览器跨域读取。</p>
                   {customError && <p className="text-xs text-rose-600 dark:text-rose-300" role="alert">{customError}</p>}
-                  <GlassButton type="submit" size="md" material="tinted" className="app-accent-solid w-full">保存并选择</GlassButton>
+                  <GlassButton type="submit" className="w-full">保存并选择</GlassButton>
                 </form>
               )}
             </SpeedSettingsSection>

@@ -10,7 +10,6 @@ export default function SettingsView({
   onSaveAccountsChange = () => {},
   autoRefresh = true,
   onAutoRefreshChange = () => {},
-  isDark = false,
   onOpenPrivacy = () => {},
 }) {
   return (
@@ -30,7 +29,6 @@ export default function SettingsView({
           onSaveAccountsChange={onSaveAccountsChange}
           autoRefresh={autoRefresh}
           onAutoRefreshChange={onAutoRefreshChange}
-          isDark={isDark}
         />
         <AppearanceSettingsSection
           themeMode={themeMode}

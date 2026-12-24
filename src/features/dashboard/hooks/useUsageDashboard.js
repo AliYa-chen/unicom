@@ -65,7 +65,7 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
   const activeRef = useRef(false);
   const autoRefreshRef = useRef(autoRefresh);
   const refreshTimerRef = useRef(null);
-  const activeControllerRef = useRef(null);
+  const activeRequestRef = useRef(null);
   const generationRef = useRef(0);
   const refreshRef = useRef(() => {});
   const notifyRef = useRef(notify);
@@ -96,8 +96,8 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
 
   const abortRefresh = useCallback(() => {
     generationRef.current += 1;
-    activeControllerRef.current?.abort();
-    activeControllerRef.current = null;
+    activeRequestRef.current?.controller.abort();
+    activeRequestRef.current = null;
     setState((current) => ({ ...current, isLoading: false }));
   }, []);
 
@@ -138,9 +138,9 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
       return;
     }
 
-    activeControllerRef.current?.abort();
+    activeRequestRef.current?.controller.abort();
     const controller = new AbortController();
-    activeControllerRef.current = controller;
+    activeRequestRef.current = { controller, token };
     const generation = ++generationRef.current;
     let refreshNextAccount = false;
 
@@ -232,7 +232,7 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
       else setStatus(getErrorMessage(error, "查询失败"), "error");
     } finally {
       if (generation === generationRef.current) {
-        activeControllerRef.current = null;
+        activeRequestRef.current = null;
         setState((current) => ({ ...current, isLoading: false }));
         if (refreshNextAccount && activeRef.current) void refreshRef.current();
         else scheduleRefresh();
@@ -276,6 +276,9 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
       setStatus("未登录", "info");
       return;
     }
+    // Login and account selection start their refresh before the store change
+    // reaches the effect below. Keep that request and its verified usage result.
+    if (activeRequestRef.current?.token === account.ecsToken) return;
     if (!autoRefreshRef.current && stateRef.current.loadedAccountId === account.activeAccountId) return;
     void refreshRef.current();
   }, [setStatus]);
@@ -294,14 +297,14 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
 
   useEffect(() => {
     if (activeRef.current) startAutoRefresh();
-  }, [accountStoreRef.current.getSnapshot().ecsToken, startAutoRefresh]);
+  }, [accountStore.ecsToken, startAutoRefresh]);
 
   useEffect(() => () => {
     activeRef.current = false;
     clearRefreshTimer();
     generationRef.current += 1;
-    activeControllerRef.current?.abort();
-    activeControllerRef.current = null;
+    activeRequestRef.current?.controller.abort();
+    activeRequestRef.current = null;
   }, [clearRefreshTimer]);
 
   // A different tab may change the account before its refresh has completed.

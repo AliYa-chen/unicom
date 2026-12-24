@@ -22,10 +22,10 @@
     "lint:eslint:fix": "eslint . --fix --cache"
   },
   "dependencies": {
-    "@ui-sdk/core": "0.1.0-beta.13",
-    "@ui-sdk/react": "0.1.0-beta.13",
+    "@ui-sdk/core": "0.1.0-beta.26",
+    "@ui-sdk/react": "0.1.0-beta.26",
     "html-to-image": "^1.11.13",
-    "lucide-react": "^1.91.0",
+    "lucide-react": "^1.96.0",
     "markdown-it": "^15.0.2",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"

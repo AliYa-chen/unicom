@@ -1,5 +1,4 @@
 import { GlassCard } from "@/components/liquid-glass/glass-card";
-import { PAGE_GLASS_CARD_PROPS } from "@/config/appearance";
 import UsageDetails from "@/features/dashboard/components/UsageDetails.jsx";
 
 const BADGE_CLASS_BY_TONE = Object.freeze({
@@ -20,7 +19,7 @@ export default function UsageCard({ card }) {
 
   return (
     <article className="h-full min-w-0">
-      <GlassCard {...PAGE_GLASS_CARD_PROPS} className="flex h-full min-w-0 flex-col p-4 min-[360px]:p-5">
+      <GlassCard surface="clear" className="flex h-full min-w-0 flex-col p-4 min-[360px]:p-5">
         <div className="flex min-w-0 items-start justify-between gap-3 min-[360px]:gap-4">
           <div className="min-w-0 flex-1 [overflow-wrap:anywhere]">
             <div className="min-w-0 truncate whitespace-nowrap text-sm font-medium text-zinc-700 dark:text-zinc-300">
