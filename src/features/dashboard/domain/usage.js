@@ -1,4 +1,5 @@
 import { clamp } from "../../../utils/number.js";
+import { formatUsageAmount } from "./amount.js";
 
 function toNum(value) {
   const normalized = String(value ?? "").trim();
@@ -7,23 +8,23 @@ function toNum(value) {
   return Number.isFinite(number) ? number : null;
 }
 
-export function formatRateMbps(value) {
-  if (value === "LTE") return "LTE";
-  const number = toNum(value);
-  return number === null || number <= 0 ? "—" : `${Math.round(number)}Mbps`;
-}
-
-export function formatQciNum(value) {
-  const number = toNum(value);
-  return number === null ? "—" : String(Math.round(number));
+// Keep the values numeric until rendering. For LTE the QCI response may
+// contain a more specific maximum rate than the basic plan information.
+export function planNetworkInfo(basic, qci) {
+  const lte = basic?.rate_is_lte === true;
+  const rate = lte && Number.isFinite(qci?.max_net_mbps) && qci.max_net_mbps > 0
+    ? qci.max_net_mbps
+    : basic?.rate_mbps;
+  const level = toNum(qci?.qci_num);
+  return {
+    signedRate: Number.isFinite(rate) && rate > 0 ? Math.round(rate) : lte ? "LTE" : null,
+    qciLevel: level === null ? null : Math.round(level),
+    hasLimitService: qci?.has_limit_service === true,
+  };
 }
 
 function formatFlowFromMB(value) {
-  const number = toNum(value);
-  if (number === null) return "—";
-  return number >= 1024
-    ? `${(number / 1024).toFixed(2)}GB`
-    : `${number.toFixed(2)}MB`;
+  return formatUsageAmount("flow", value, "card");
 }
 
 export function extractPackageName(data) {
@@ -110,8 +111,7 @@ function flowTypeRank(flowType) {
 
 function buildCountCard(resource, kind) {
   const voice = kind === "voice";
-  const unit = voice ? "分钟" : "条";
-  const format = (value) => value === null ? "—" : `${Math.round(value)}${unit}`;
+  const format = (value) => formatUsageAmount(kind, value, "card");
   const used = toNum(resource.userResource);
   const remaining = toNum(resource.remainResource);
   const remain = remaining === null ? null : Math.max(0, remaining);

@@ -1,4 +1,6 @@
+import { RollingNumber, useNumberMotion } from "@/components/appearance/RollingNumber.jsx";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
+import UsageAmount from "@/features/dashboard/components/UsageAmount.jsx";
 import UsageDetails from "@/features/dashboard/components/UsageDetails.jsx";
 
 const BADGE_CLASS_BY_TONE = Object.freeze({
@@ -8,6 +10,9 @@ const BADGE_CLASS_BY_TONE = Object.freeze({
 });
 
 export default function UsageCard({ card }) {
+  const motion = useNumberMotion();
+  const { used, remain, total } = card.amounts;
+  const display = { kind: card.kind, mode: "card" };
   const progressValue = card.unlimited
     ? 100
     : typeof card.percent === "number" && Number.isFinite(card.percent)
@@ -26,11 +31,13 @@ export default function UsageCard({ card }) {
               {card.title} {card.subtitle || ""}
             </div>
             <div className="mt-2 text-3xl font-semibold tracking-tight text-zinc-900 dark:text-zinc-100">
-              {card.mainValue}
+              <UsageAmount {...display} amount={used} />
             </div>
-            <div className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">{card.smallTotal || ""}</div>
+            <div className="mt-2 text-xs text-zinc-500 dark:text-zinc-400">
+              {total === null ? card.smallTotal : <>总：<UsageAmount {...display} amount={total} /></>}
+            </div>
             <div className={`mt-1 text-xs text-zinc-500 dark:text-zinc-400 ${card.hideCanUseLine ? "hidden min-[360px]:block min-[360px]:invisible" : ""}`}>
-              {card.canUseText || ""}
+              {!card.unlimited && <>剩：<UsageAmount {...display} amount={remain} /></>}
             </div>
             {card.kind === "flow" && card.badges?.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-1.5">
@@ -49,7 +56,12 @@ export default function UsageCard({ card }) {
         </div>
         <div className="mt-auto pt-5">
           <div className="mb-2 flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
-            <span>{card.unlimited ? "流量上限" : "已用占比"}</span><span>{progressText}</span>
+            <span>{card.unlimited ? "流量上限" : "已用占比"}</span>
+            <span>
+              {card.unlimited || progressValue === null
+                ? progressText
+                : <><RollingNumber value={Number(progressValue.toFixed(2))} digits={2} />%</>}
+            </span>
           </div>
           <div
             className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800"
@@ -61,7 +73,7 @@ export default function UsageCard({ card }) {
             aria-valuetext={progressText}
           >
             <div
-              className={`h-full rounded-full ${card.unlimited ? "rainbow-bar" : "bg-zinc-900 dark:bg-zinc-100"}`}
+              className={`h-full rounded-full ${motion ? "transition-[width]" : ""} ${card.unlimited ? "rainbow-bar" : "bg-zinc-900 dark:bg-zinc-100"}`}
               style={{ width: `${progressValue ?? 0}%` }}
             />
           </div>

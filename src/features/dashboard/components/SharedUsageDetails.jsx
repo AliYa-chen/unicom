@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { RollingNumber, useNumberMotion } from "@/components/appearance/RollingNumber.jsx";
 import {
   GlassAccordion,
   GlassAccordionContent,
@@ -7,7 +8,7 @@ import {
 } from "@/components/liquid-glass/glass-accordion";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
 import { USAGE_KINDS } from "@/features/dashboard/config/usageKinds";
-import { formatSharedAmount } from "@/features/dashboard/domain/sharedUsage";
+import UsageAmount from "@/features/dashboard/components/UsageAmount.jsx";
 
 function MemberNumber({ member }) {
   return (
@@ -23,6 +24,7 @@ function MemberNumber({ member }) {
 }
 
 function MemberUsage({ kind, member, totalUsed, largest }) {
+  const motion = useNumberMotion();
   const share = totalUsed === null || member.used === null ? null : totalUsed ? member.used / totalUsed : 0;
   // Compare bar lengths to the highest usage. Percentages use the shared total.
   const width = largest && member.used ? (member.used / largest) * 100 : 0;
@@ -31,17 +33,21 @@ function MemberUsage({ kind, member, totalUsed, largest }) {
       <div className="flex items-center justify-between gap-2 text-xs sm:text-sm">
         <MemberNumber member={member} />
         <span className="min-w-0 text-right tabular-nums [overflow-wrap:anywhere]">
-          <span className="font-semibold">{member.used === null ? "未提供" : formatSharedAmount(kind, member.used)}</span>
+          <span className="font-semibold">
+            {member.used === null ? "未提供" : <UsageAmount kind={kind} amount={member.used} />}
+          </span>
           {share !== null && (
             <span className="ml-1.5 inline-block min-w-[5.5ch] text-right text-zinc-500 dark:text-zinc-400">
-              {share > 0 && share < 0.001 ? "<0.1%" : `${(share * 100).toFixed(1)}%`}
+              {share > 0 && share < 0.001
+                ? "<0.1%"
+                : <><RollingNumber value={Number((share * 100).toFixed(1))} digits={1} />%</>}
             </span>
           )}
         </span>
       </div>
       <div className="mt-1.5 h-1.5 overflow-hidden rounded-full bg-zinc-200/80 dark:bg-white/10" aria-hidden="true">
         <div
-          className={`h-full rounded-full ${member.primary ? "bg-[var(--app-accent-600)] dark:bg-[var(--app-accent-400)]" : "bg-zinc-400 dark:bg-zinc-500"}`}
+          className={`h-full rounded-full ${motion ? "transition-[width]" : ""} ${member.primary ? "bg-[var(--app-accent-600)] dark:bg-[var(--app-accent-400)]" : "bg-zinc-400 dark:bg-zinc-500"}`}
           style={{ width: `${width}%`, minWidth: width ? 1 : 0 }}
         />
       </div>
@@ -54,14 +60,14 @@ function PackageUsage({ kind, pack }) {
     <>
       <span className="min-w-0 [overflow-wrap:anywhere]">{pack.name}</span>
       <span className="shrink-0 tabular-nums text-zinc-600 dark:text-zinc-300">
-        {formatSharedAmount(kind, pack.used)} / {pack.unlimited ? "∞" : formatSharedAmount(kind, pack.total)}
+        <UsageAmount kind={kind} amount={pack.used} /> / {pack.unlimited ? "∞" : <UsageAmount kind={kind} amount={pack.total} />}
       </span>
     </>
   );
   const row = "flex flex-wrap items-center justify-between gap-x-2 gap-y-1 text-xs";
   if (!pack.members.length) return <div className={`${row} px-3 py-2.5`}>{label}</div>;
   return (
-    <GlassAccordionItem value={pack.id} className="shared-usage-tile grid grid-cols-1 !px-3">
+    <GlassAccordionItem value={pack.id} className="app-accordion-tile grid grid-cols-1 !px-3">
       <GlassAccordionTrigger className="min-w-0 !items-center !gap-2 [&>svg]:!mt-0">
         <span className={`${row} min-w-0 flex-1`}>{label}</span>
       </GlassAccordionTrigger>
@@ -70,7 +76,7 @@ function PackageUsage({ kind, pack }) {
           {pack.members.map((member) => (
             <div key={member.id} className="flex items-center justify-between gap-2">
               <dt><MemberNumber member={member} /></dt>
-              <dd className="shrink-0 font-medium tabular-nums">{formatSharedAmount(kind, member.used)}</dd>
+              <dd className="shrink-0 font-medium tabular-nums"><UsageAmount kind={kind} amount={member.used} /></dd>
             </div>
           ))}
         </dl>
@@ -90,11 +96,11 @@ function PlanUsage({ kind, label, plan }) {
         <dl className="mb-3 grid grid-cols-2 gap-3">
           <div>
             <dt className="text-xs text-zinc-600 dark:text-zinc-300">套餐已用</dt>
-            <dd className="mt-1 text-base font-semibold tabular-nums">{formatSharedAmount(kind, plan.used)}</dd>
+            <dd className="mt-1 text-base font-semibold tabular-nums"><UsageAmount kind={kind} amount={plan.used} /></dd>
           </div>
           <div>
             <dt className="text-xs text-zinc-600 dark:text-zinc-300">套餐剩余</dt>
-            <dd className="mt-1 text-base font-semibold tabular-nums">{formatSharedAmount(kind, plan.remain)}</dd>
+            <dd className="mt-1 text-base font-semibold tabular-nums"><UsageAmount kind={kind} amount={plan.remain} /></dd>
           </div>
         </dl>
       )}
@@ -126,7 +132,9 @@ export default function SharedUsageDetails({ usage, onPackageChange }) {
             <h2 className="text-sm font-semibold sm:text-base">{label}分摊</h2>
             {totalUsed != null && (
               <p className="text-xs text-zinc-500 dark:text-zinc-400">
-                合计已用 <strong className="ml-1 text-sm font-semibold tabular-nums text-zinc-900 sm:text-base dark:text-zinc-100">{formatSharedAmount(kind, totalUsed)}</strong>
+                合计已用 <strong className="ml-1 text-sm font-semibold tabular-nums text-zinc-900 sm:text-base dark:text-zinc-100">
+                  <UsageAmount kind={kind} amount={totalUsed} />
+                </strong>
               </p>
             )}
           </div>
@@ -141,7 +149,7 @@ export default function SharedUsageDetails({ usage, onPackageChange }) {
         </ul>
       )}
       {totalUsed != null && members.length < usage.cardCount && (
-        <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-300">合计和占比仅统计已返回的 {members.length} 张卡。</p>
+          <p className="mt-3 text-xs text-zinc-600 dark:text-zinc-300">合计和占比仅统计已返回的 <RollingNumber value={members.length} /> 张卡。</p>
       )}
       {breakdown && totalUsed == null && (
         <p className="mt-3 text-xs leading-5 text-zinc-600 dark:text-zinc-300">

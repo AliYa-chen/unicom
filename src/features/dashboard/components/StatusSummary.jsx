@@ -1,5 +1,6 @@
 import { useRef } from "react";
 import { UserRound } from "lucide-react";
+import { RollingClock, RollingNumber } from "@/components/appearance/RollingNumber.jsx";
 import {
   GlassAccordion,
   GlassAccordionContent,
@@ -45,7 +46,7 @@ export default function StatusSummary({
             <span className="inline-flex min-w-0 items-center gap-1.5 font-medium">
               {number}
               <span className="ml-0.5 shrink-0 border-l border-zinc-300 pl-2 text-blue-700 dark:border-white/20 dark:text-blue-300">
-                {sharedUsage.cardCount} 张卡共享
+                <RollingNumber value={sharedUsage.cardCount} /> 张卡共享
               </span>
             </span>
           </GlassAccordionTrigger>
@@ -60,13 +61,25 @@ export default function StatusSummary({
         <span className="truncate" title={statusText}>{statusText}</span>
       </span>
       <span className={`${PILL} !hidden sm:!inline-flex`}>
-        上次刷新：<span className="font-medium text-zinc-800 dark:text-zinc-200">{lastUpdatedAt}</span>
+        上次刷新：
+        <span className="font-medium text-zinc-800 dark:text-zinc-200">
+          {lastUpdatedAt ? (
+            <RollingClock
+              hours={lastUpdatedAt.getHours()}
+              minutes={lastUpdatedAt.getMinutes()}
+              seconds={lastUpdatedAt.getSeconds()}
+            />
+          ) : "—"}
+        </span>
       </span>
       <span className={PILL}>
-        速率：<span className="font-medium text-zinc-800 dark:text-zinc-200">{signedRate}</span>
+        速率：
+        <span className="font-medium text-zinc-800 dark:text-zinc-200">
+          {Number.isFinite(signedRate) ? <><RollingNumber value={signedRate} />Mbps</> : signedRate ?? "—"}
+        </span>
       </span>
       <span className={PILL}>
-        QCI：<span className="font-medium text-zinc-800 dark:text-zinc-200">{qciLevel}</span>
+        QCI：<span className="font-medium text-zinc-800 dark:text-zinc-200"><RollingNumber value={qciLevel} /></span>
       </span>
       {hasLimitService && (
         <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-rose-200 bg-rose-50 px-2.5 py-1 font-semibold whitespace-nowrap text-rose-700 sm:px-3 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-300" title="检测到限速服务(50027)" aria-label="检测到限速服务(50027)">
@@ -92,7 +105,7 @@ export default function StatusSummary({
       onValueChange={followUsageCards}
     >
       {/* Separate grid rows keep the trigger in its own space during closing overshoot. */}
-      <GlassAccordionItem value="shared-usage" className="shared-usage-tile grid grid-cols-1">
+      <GlassAccordionItem value="shared-usage" className="app-accordion-tile grid grid-cols-1">
         {row}
         <GlassAccordionContent className="flow-root">
           <SharedUsageDetails usage={sharedUsage} onPackageChange={followUsageCards} />

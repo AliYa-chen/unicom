@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { LockKeyhole, X } from "lucide-react";
+import { NumberMotion, RollingNumber } from "@/components/appearance/RollingNumber.jsx";
 import ExternalScript from "@/features/auth/components/ExternalScript.jsx";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { GlassActionButton } from "@/components/liquid-glass/glass-action-button";
@@ -209,7 +210,7 @@ export default function LoginDialog({
   const smsButtonLabel = smsLoading
     ? "发送中..."
     : smsCountdown > 0
-      ? `${smsCountdown}s`
+      ? <NumberMotion><RollingNumber value={smsCountdown} />s</NumberMotion>
       : "获取验证码";
 
   return (
@@ -307,6 +308,7 @@ export default function LoginDialog({
                     />
                     <GlassButton
                       className="w-full min-[360px]:w-[116px]"
+                      aria-label={smsCountdown > 0 ? `${smsCountdown} 秒后可重新获取验证码` : undefined}
                       disabled={smsLoading || loginLoading || smsCountdown > 0 || !phoneIsValid}
                       onClick={handleRequestCode}
                     >

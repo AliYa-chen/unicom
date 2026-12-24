@@ -1,15 +1,21 @@
-import { useEffect, useId, useState } from "react";
+import { useCallback, useEffect, useId, useRef, useState } from "react";
 import {
   Check,
-  ChevronUp,
   Cpu,
   Info,
   Link2,
-  Plus,
   Server,
   Trash2,
   X,
 } from "lucide-react";
+import { RollingNumber, useNumberMotion } from "@/components/appearance/RollingNumber.jsx";
+import {
+  GlassAccordion,
+  GlassAccordionContent,
+  GlassAccordionItem,
+  GlassAccordionTrigger,
+} from "@/components/liquid-glass/glass-accordion";
+import { followGlass } from "@/components/liquid-glass/glass-layer";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import {
   GlassDialog,
@@ -25,6 +31,35 @@ import { RangeSlider } from "@/components/liquid-glass/controls/RangeSlider";
 import { SPEED_TEST_MAX_THREADS, SPEED_TEST_MIN_THREADS } from "@/features/speed-test/config/speedTest";
 
 const THREAD_PRESETS = Object.freeze([4, 8, 16, 32]);
+
+function ThreadCountInput({ value, onChange }) {
+  const [editing, setEditing] = useState(false);
+  const showCounter = useNumberMotion() && !editing;
+  return (
+    <div className="relative w-[4.5rem]">
+      <GlassInput
+        aria-label="测速线程数"
+        type="number"
+        min={SPEED_TEST_MIN_THREADS}
+        max={SPEED_TEST_MAX_THREADS}
+        value={String(value)}
+        onValueChange={onChange}
+        onFocus={() => setEditing(true)}
+        onBlur={() => setEditing(false)}
+        clearable={false}
+        className="w-full"
+        inputClassName={`text-center font-semibold tabular-nums ${showCounter ? "opacity-0" : ""}`}
+      />
+      {/* Keep the input as the sole accessible value. During edits the caret
+          and typed digits must be immediate, including the first frame on blur. */}
+      {showCounter && (
+        <span aria-hidden="true" className="pointer-events-none absolute inset-0 grid place-items-center text-base font-semibold sm:text-sm">
+          <RollingNumber value={value} />
+        </span>
+      )}
+    </div>
+  );
+}
 
 function SpeedSettingsSection({ headingId, title, icon, aside, children }) {
   return (
@@ -62,7 +97,31 @@ export default function SpeedSettingsDialog({
   const titleId = `speed-dialog-title-${useId().replaceAll(":", "")}`;
   const [customLabel, setCustomLabel] = useState("");
   const [customUrl, setCustomUrl] = useState("");
-  const [addOpen, setAddOpen] = useState(false);
+  const [openForms, setOpenForms] = useState([]);
+  const scrollArea = useRef(null);
+  const addTrigger = useRef(null);
+
+  function followSettings() {
+    if (scrollArea.current) followGlass(scrollArea.current);
+  }
+
+  // Follow the opening spring only until the content fits or its heading
+  // reaches the top. Leave the page and the keyboard focus where they are.
+  const revealPanel = useCallback((panel) => {
+    const area = scrollArea.current;
+    const tile = panel?.parentElement;
+    if (!area || !tile || typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(() => {
+      if (!tile.hasAttribute("data-open")) return observer.disconnect();
+      const view = area.getBoundingClientRect();
+      const box = tile.getBoundingClientRect();
+      const shift = Math.min(box.top - view.top, box.bottom - view.bottom);
+      if (shift > 0) area.scrollTop += shift;
+      if (box.top <= view.top || panel.clientHeight >= panel.scrollHeight) observer.disconnect();
+    });
+    observer.observe(panel);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (!active && open) onOpenChange(false);
@@ -80,7 +139,9 @@ export default function SpeedSettingsDialog({
     if (result?.ok) {
       setCustomLabel("");
       setCustomUrl("");
-      setAddOpen(false);
+      setOpenForms([]);
+      addTrigger.current?.focus();
+      followSettings();
     }
   }
 
@@ -106,7 +167,7 @@ export default function SpeedSettingsDialog({
           </GlassDialogClose>
         </header>
 
-        <div className="mx-1 mb-4 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin]">
+        <div ref={scrollArea} className="mx-1 mb-4 min-h-0 min-w-0 overflow-x-hidden overflow-y-auto overscroll-contain [scrollbar-width:thin]">
           <div className="divide-y divide-black/10 overflow-x-clip px-4 pb-[max(0.25rem,env(safe-area-inset-bottom))] sm:px-5 dark:divide-white/10">
             <SpeedSettingsSection
               headingId="speed-node-title"
@@ -132,10 +193,16 @@ export default function SpeedSettingsDialog({
                 </div>
               )}
               <p className="mt-3 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">运行中切换节点会立即重新测速。</p>
-              <details className="mt-1">
-                <summary className="w-fit cursor-pointer py-1 text-xs font-medium text-[var(--app-accent-700)] dark:text-[var(--app-accent-300)]">查看当前文件地址</summary>
-                <code className="mt-1 block break-all text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">{selectedUrl}</code>
-              </details>
+              <GlassAccordion variant="tiles" className="mt-2" onValueChange={followSettings}>
+                <GlassAccordionItem value="file" className="app-accordion-tile grid grid-cols-1 !px-3">
+                  <GlassAccordionTrigger className="!items-center !text-xs [&>svg]:!mt-0">
+                    查看当前文件地址
+                  </GlassAccordionTrigger>
+                  <GlassAccordionContent ref={revealPanel}>
+                    <code className="block text-xs leading-relaxed break-all">{selectedUrl}</code>
+                  </GlassAccordionContent>
+                </GlassAccordionItem>
+              </GlassAccordion>
             </SpeedSettingsSection>
 
             <SpeedSettingsSection
@@ -144,17 +211,7 @@ export default function SpeedSettingsDialog({
               icon={<Cpu size={18} />}
               aside={(
                 <div className="flex shrink-0 items-center gap-2">
-                  <GlassInput
-                    aria-label="测速线程数"
-                    type="number"
-                    min={SPEED_TEST_MIN_THREADS}
-                    max={SPEED_TEST_MAX_THREADS}
-                    value={String(threadCount)}
-                    onValueChange={onThreadCountChange}
-                    clearable={false}
-                    className="w-[4.5rem]"
-                    inputClassName="text-center font-semibold tabular-nums"
-                  />
+                  <ThreadCountInput value={threadCount} onChange={onThreadCountChange} />
                   <span className="text-xs text-neutral-500 dark:text-zinc-400">条</span>
                 </div>
               )}
@@ -192,18 +249,57 @@ export default function SpeedSettingsDialog({
               headingId="custom-node-title"
               title="自定义节点"
               icon={<Link2 size={18} />}
-              aside={(
-                <GlassButton
-                  size="sm"
-                  icon={addOpen ? <ChevronUp aria-hidden="true" /> : <Plus aria-hidden="true" />}
-                  iconPosition="start"
-                  aria-label={addOpen ? "收起添加节点" : "添加节点"}
-                  aria-expanded={addOpen}
-                  onClick={() => setAddOpen((value) => !value)}
-                >{addOpen ? "收起" : "添加节点"}</GlassButton>
-              )}
             >
               <p className="mt-2 text-xs leading-relaxed text-zinc-600 dark:text-zinc-300">使用支持跨域访问的 HTTP 或 HTTPS 文件地址。</p>
+              <GlassAccordion
+                variant="tiles"
+                className="mt-3"
+                value={openForms}
+                onValueChange={(next) => {
+                  setOpenForms(next);
+                  followSettings();
+                }}
+              >
+                <GlassAccordionItem value="add" className="app-accordion-tile grid grid-cols-1 !px-3">
+                  <GlassAccordionTrigger ref={addTrigger} className="!items-center !text-sm [&>svg]:!mt-0">
+                    {openForms.length ? "收起添加节点" : "添加节点"}
+                  </GlassAccordionTrigger>
+                  <GlassAccordionContent ref={revealPanel}>
+                    <form className="space-y-3 pt-1 text-neutral-900 dark:text-zinc-100" onSubmit={saveCustomNode}>
+                      <div>
+                        <label htmlFor="custom-speed-name" className="mb-1.5 block text-xs font-medium">节点名称</label>
+                        <GlassInput
+                          id="custom-speed-name"
+                          value={customLabel}
+                          onValueChange={setCustomLabel}
+                          type="text"
+                          maxLength={40}
+                          clearLabel="清空节点名称"
+                          className="w-full"
+                          placeholder="例如：自建测速文件"
+                          autoComplete="off"
+                        />
+                      </div>
+                      <div>
+                        <label htmlFor="custom-speed-url" className="mb-1.5 block text-xs font-medium">文件 URL</label>
+                        <GlassInput
+                          id="custom-speed-url"
+                          value={customUrl}
+                          onValueChange={setCustomUrl}
+                          type="url"
+                          clearLabel="清空文件地址"
+                          className="w-full"
+                          placeholder="https://a.test/file.bin"
+                          autoComplete="url"
+                        />
+                      </div>
+                      <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-zinc-400">HTTPS 页面无法请求 HTTP 地址；目标服务器还需要允许浏览器跨域读取。</p>
+                      {customError && <p className="text-xs text-rose-600 dark:text-rose-300" role="alert">{customError}</p>}
+                      <GlassButton type="submit" className="w-full">保存并选择</GlassButton>
+                    </form>
+                  </GlassAccordionContent>
+                </GlassAccordionItem>
+              </GlassAccordion>
               {customNodes.length > 0 && (
                 <ul className="mt-4 space-y-2" aria-label="已保存的自定义测速节点">
                   {customNodes.map((node) => (
@@ -232,40 +328,6 @@ export default function SpeedSettingsDialog({
                     </li>
                   ))}
                 </ul>
-              )}
-              {addOpen && (
-                <form className="mt-4 space-y-3" onSubmit={saveCustomNode}>
-                  <div>
-                    <label htmlFor="custom-speed-name" className="mb-1.5 block text-xs font-medium">节点名称</label>
-                    <GlassInput
-                      id="custom-speed-name"
-                      value={customLabel}
-                      onValueChange={setCustomLabel}
-                      type="text"
-                      maxLength={40}
-                      clearLabel="清空节点名称"
-                      className="w-full"
-                      placeholder="例如：自建测速文件"
-                      autoComplete="off"
-                    />
-                  </div>
-                  <div>
-                    <label htmlFor="custom-speed-url" className="mb-1.5 block text-xs font-medium">文件 URL</label>
-                    <GlassInput
-                      id="custom-speed-url"
-                      value={customUrl}
-                      onValueChange={setCustomUrl}
-                      type="url"
-                      clearLabel="清空文件地址"
-                      className="w-full"
-                      placeholder="https://a.test/file.bin"
-                      autoComplete="url"
-                    />
-                  </div>
-                  <p className="text-[11px] leading-relaxed text-neutral-500 dark:text-zinc-400">HTTPS 页面无法请求 HTTP 地址；目标服务器还需要允许浏览器跨域读取。</p>
-                  {customError && <p className="text-xs text-rose-600 dark:text-rose-300" role="alert">{customError}</p>}
-                  <GlassButton type="submit" className="w-full">保存并选择</GlassButton>
-                </form>
               )}
             </SpeedSettingsSection>
 

@@ -1,4 +1,5 @@
 import { normalizeMaskedMobile } from "../../../domain/accounts.js";
+import { formatUsageAmount } from "./amount.js";
 
 const RESOURCES = {
   flow: { index: 0, elemType: "3", label: "流量" },
@@ -13,16 +14,11 @@ function amount(value) {
 }
 
 export function formatSharedFlow(mb) {
-  if (mb == null) return "—";
-  if (mb >= 1024) return `${(mb / 1024).toFixed(2)} GB`;
-  if (mb > 0 && mb < 0.01) return "<0.01 MB";
-  return `${Number(mb.toFixed(2))} MB`;
+  return formatUsageAmount("flow", mb);
 }
 
 export function formatSharedAmount(kind, value) {
-  if (value == null) return "—";
-  if (kind === "flow") return formatSharedFlow(value);
-  return `${Math.round(value)} ${kind === "voice" ? "分钟" : "条"}`;
+  return formatUsageAmount(kind, value);
 }
 
 function byUsage(a, b) {
@@ -36,13 +32,18 @@ function readMembers(source) {
   if (!rows) return [];
   // The primary card and the signed-in number are independent.
   const singlePrimary = rows.filter((row) => String(row?.viceCardflag) === "1").length === 1;
+  const occurrences = new Map();
   return rows.flatMap((row, index) => {
     if (!row || typeof row !== "object") return [];
     const number = normalizeMaskedMobile(String(row.usernumber ?? ""));
     const used = amount(row.use);
     if (!number && used === null) return [];
+    // Keep a reel with its member when a response changes row order. Two
+    // numbers can have the same mask, so the mask alone is not a unique key.
+    const occurrence = occurrences.get(number) ?? 0;
+    occurrences.set(number, occurrence + 1);
     return [{
-      id: index,
+      id: number ? `${number}:${occurrence}` : `unknown:${index}`,
       number: number || `号码 ${index + 1}`,
       primary: singlePrimary && String(row.viceCardflag) === "1",
       current: String(row.currentLoginFlag) === "1",

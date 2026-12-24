@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { X } from "lucide-react";
-import { GlassCounter } from "@/components/liquid-glass/glass-counter";
+import { RollingNumber } from "@/components/appearance/RollingNumber.jsx";
 import {
   GlassPopover,
   GlassPopoverClose,
@@ -10,40 +10,22 @@ import {
   GlassPopoverTrigger,
 } from "@/components/liquid-glass/glass-popover";
 import { GlassTabs } from "@/components/liquid-glass/glass-tabs";
+import UsageAmount from "@/features/dashboard/components/UsageAmount.jsx";
 import { USAGE_KINDS } from "@/features/dashboard/config/usageKinds";
-import { useAppSettings } from "@/store/AppProviders.jsx";
-
-const PRECISION = { minimumFractionDigits: 2, maximumFractionDigits: 2 };
-
-function Amount({ amount, unit }) {
-  if (amount === null) return "—";
-  if (unit === "时分") {
-    const minutes = Math.round(amount);
-    return `${Math.floor(minutes / 60)} 小时 ${minutes % 60} 分`;
-  }
-  if (unit === "分钟" || unit === "条") return `${Math.round(amount)} ${unit}`;
-  const value = unit === "GB" ? amount / 1024 : amount;
-  return (
-    <span className="inline-flex items-center gap-1 tabular-nums">
-      {value > 0 && value < 0.01 ? "<0.01" : (
-        <GlassCounter value={value} format={PRECISION} locales="zh-CN" follow />
-      )}
-      <span className="text-xs font-medium">{unit}</span>
-    </span>
-  );
-}
 
 export default function UsageDetails({ card }) {
-  const { motionDisabled } = useAppSettings();
   const { icon: Icon, label, units } = USAGE_KINDS[card.kind];
   const title = card.kind === "flow" ? "流量包" : label;
   const { used, total, remain } = card.amounts;
   const [unit, setUnit] = useState(() =>
     card.kind === "flow" && Math.max(used, total, remain) < 1024 ? "MB" : units[0],
   );
+  const display = { kind: card.kind, mode: "detail", unit };
   const description = card.kind === "flow"
     ? card.badges.map(({ text }) => text).join(" · ")
-    : card.percent === null ? "暂无用量占比" : `剩余 ${(100 - card.percent).toFixed(2)}%`;
+    : card.percent === null ? "暂无用量占比" : (
+      <>剩余 <RollingNumber value={Number((100 - card.percent).toFixed(2))} digits={2} />%</>
+    );
 
   return (
     <GlassPopover>
@@ -78,21 +60,20 @@ export default function UsageDetails({ card }) {
               />
             )}
           </div>
-          {/* Stop an in-flight digit roll if the system or a second tab disables motion. */}
-          <dl key={String(motionDisabled)} className="grid gap-2 rounded-2xl bg-zinc-100/90 p-3 text-sm dark:bg-zinc-800/90">
+          <dl className="grid gap-2 rounded-2xl bg-zinc-100/90 p-3 text-sm dark:bg-zinc-800/90">
             <div className="flex items-center justify-between gap-2 font-semibold">
               <dt>已用</dt>
-              <dd><Amount amount={used} unit={unit} /></dd>
+              <dd><UsageAmount {...display} amount={used} /></dd>
             </div>
             {!card.unlimited && (
               <div className="flex items-center justify-between gap-2">
                 <dt>剩余</dt>
-                <dd><Amount amount={remain} unit={unit} /></dd>
+                <dd><UsageAmount {...display} amount={remain} /></dd>
               </div>
             )}
             <div className="flex items-center justify-between gap-2">
               <dt>总量</dt>
-              <dd>{card.unlimited ? "无限量" : <Amount amount={total} unit={unit} />}</dd>
+              <dd>{card.unlimited ? "无限量" : <UsageAmount {...display} amount={total} />}</dd>
             </div>
           </dl>
         </div>

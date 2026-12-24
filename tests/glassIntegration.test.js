@@ -48,3 +48,19 @@ test("登录、隐私和测速设置通过对话框组件提供有名称的关�
     assert.ok(buttons?.some((button) => button.includes(`aria-label="${label}"`)), path);
   }
 });
+
+test("测速设置的地址和添加表单默认收起，编辑框和滚动数字使用同一个线程数", async (t) => {
+  const vite = await createTestServer(t);
+  const html = await render(vite, "/src/features/speed-test/components/SpeedSettingsDialog.jsx", {
+    open: true,
+    threadCount: 24,
+  });
+  const triggers = html.match(/<button\b[^>]*data-slot="accordion-trigger"[^>]*>.*?<\/button>/gs);
+  assert.equal(triggers.length, 2);
+  assert.ok(triggers.every((button) => button.includes('aria-expanded="false"')));
+  assert.match(triggers[0], /查看当前文件地址/);
+  assert.match(triggers[1], /添加节点/);
+  assert.doesNotMatch(html, /id="custom-speed-name"/);
+  assert.match(html, /<input\b(?=[^>]*aria-label="测速线程数")(?=[^>]*type="number")[^>]*value="24"/);
+  assert.deepEqual(html.match(/class="t-reel">[^<]+/g), ['class="t-reel">24']);
+});

@@ -19,9 +19,13 @@ export const SPEED_GAUGE_SCALE = Object.freeze([
 const BYTE_UNITS = Object.freeze(["B", "KiB", "MiB", "GiB", "TiB"]);
 const BYTE_RATE_UNITS = Object.freeze(BYTE_UNITS.map((unit) => `${unit}/s`));
 
+export function speedFractionDigits(value) {
+  return value >= 1000 ? 0 : 1;
+}
+
 export function formatSpeed(value) {
   if (!Number.isFinite(value)) return "0.0";
-  const fractionDigits = value >= 1000 ? 0 : 1;
+  const fractionDigits = speedFractionDigits(value);
   return new Intl.NumberFormat("zh-CN", {
     minimumFractionDigits: fractionDigits,
     maximumFractionDigits: fractionDigits,
@@ -36,13 +40,13 @@ export function formatBytes(value) {
   return formatBinaryValue(value, BYTE_UNITS);
 }
 
-export function formatElapsedTime(value) {
+export function elapsedTimeParts(value) {
   const numericValue = Number(value);
   const elapsedMs = Number.isFinite(numericValue) ? Math.max(0, numericValue) : 0;
   const totalSeconds = Math.floor(elapsedMs / 1000);
   const minutes = Math.floor(totalSeconds / 60);
   const seconds = totalSeconds % 60;
-  return `${String(minutes).padStart(2, "0")}:${String(seconds).padStart(2, "0")}`;
+  return { minutes, seconds };
 }
 
 export function mapSpeedToGaugeProgress(value) {

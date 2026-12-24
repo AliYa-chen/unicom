@@ -1,4 +1,5 @@
 import { useEffect, useId, useState } from "react";
+import { RollingNumber } from "@/components/appearance/RollingNumber.jsx";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import { GlassCard } from "@/components/liquid-glass/glass-card";
 import UsageCard from "@/features/dashboard/components/UsageCard.jsx";
@@ -20,12 +21,12 @@ export default function UsageGrid({ cards, loaded }) {
     return (
       <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
         {primaryUsageCards.map((card) => <UsageCard key={card.id} card={card} />)}
-        {limitedFlowCards.length === 1 && <UsageCard card={limitedFlowCards[0]} />}
+        {limitedFlowCards.length === 1 && <UsageCard key={limitedFlowCards[0].id} card={limitedFlowCards[0]} />}
         {limitedFlowCards.length > 1 && (
           <section className="col-span-full" aria-labelledby={headingId}>
             <div className="mb-3 flex items-center justify-between">
               <h2 id={headingId} className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                其他流量包 ({limitedFlowCards.length})
+                其他流量包 (<RollingNumber value={limitedFlowCards.length} />)
               </h2>
               <GlassButton
                 size="sm"

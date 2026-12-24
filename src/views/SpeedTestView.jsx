@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Play, Settings2, Square } from "lucide-react";
+import { NumberMotion, RollingClock, RollingNumber } from "@/components/appearance/RollingNumber.jsx";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import NetworkStatusBar from "@/features/speed-test/components/NetworkStatusBar.jsx";
 import SpeedChart from "@/features/speed-test/components/SpeedChart.jsx";
@@ -8,7 +9,7 @@ import SpeedSettingsDialog from "@/features/speed-test/components/SpeedSettingsD
 import ThemeSelector from "@/components/appearance/ThemeSelector.jsx";
 import { useNetworkStatus } from "@/features/speed-test/hooks/useNetworkStatus";
 import { useSpeedTest } from "@/features/speed-test/hooks/useSpeedTest";
-import { formatBytes, formatElapsedTime, formatSpeed } from "@/features/speed-test/domain/speedMetrics";
+import { elapsedTimeParts, formatBytes, speedFractionDigits } from "@/features/speed-test/domain/speedMetrics";
 
 export default function SpeedTestView({
   active = false,
@@ -68,7 +69,7 @@ export default function SpeedTestView({
       : "开始测速";
 
   return (
-    <>
+    <NumberMotion paused={!active}>
       <div
         className="speed-page text-zinc-900 dark:text-zinc-100"
         inert={settingsOpen || undefined}
@@ -128,7 +129,7 @@ export default function SpeedTestView({
                   <span className="truncate">{phaseLabel}</span>
                 </span>
                 <span className="shrink-0 tabular-nums text-zinc-500 dark:text-zinc-400">
-                  {formatElapsedTime(speedTest.elapsedMs)}
+                  <RollingClock {...elapsedTimeParts(speedTest.elapsedMs)} />
                 </span>
               </div>
               <div className="mt-2 h-1.5 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-800" aria-hidden="true">
@@ -140,9 +141,18 @@ export default function SpeedTestView({
             </div>
 
             <dl className="speed-summary" aria-label="测速摘要">
-              <div><dt>峰值</dt><dd>{formatSpeed(speedTest.peakMbps)} <small>Mbps</small></dd></div>
+              <div>
+                <dt>峰值</dt>
+                <dd>
+                  <RollingNumber value={speedTest.peakMbps} digits={speedFractionDigits(speedTest.peakMbps)} group /> <small>Mbps</small>
+                </dd>
+              </div>
+              {/* Downloads and the gauge change every 100 ms, faster than one reel step. */}
               <div><dt>已下载</dt><dd>{formatBytes(speedTest.totalBytes)}</dd></div>
-              <div><dt>传输 / 配置</dt><dd>{speedTest.connectedThreads}/{speedTest.threadCount}</dd></div>
+              <div>
+                <dt>传输 / 配置</dt>
+                <dd><RollingNumber value={speedTest.connectedThreads} />/<RollingNumber value={speedTest.threadCount} /></dd>
+              </div>
             </dl>
 
             <GlassButton
@@ -175,6 +185,6 @@ export default function SpeedTestView({
         onDeleteCustomNode={speedTest.removeCustomNode}
         returnFocusTarget={settingsButtonRef.current}
       />
-    </>
+    </NumberMotion>
   );
 }

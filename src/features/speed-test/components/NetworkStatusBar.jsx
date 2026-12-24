@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { LoaderCircle, RefreshCw, WifiOff } from "lucide-react";
+import { RollingNumber } from "@/components/appearance/RollingNumber.jsx";
 
 const MOBILE_MEDIA_QUERY = "(max-width: 480px)";
 const BASE_FONT_SIZE_PX = 12;
@@ -150,7 +151,7 @@ export default function NetworkStatusBar({
           <span className={`network-status-bar__latency ${latencyTone}`}>
             {loading ? <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
               : offline ? <WifiOff size={13} aria-hidden="true" />
-                : <span className="tabular-nums">{latencyLabel}</span>}
+                : <span className="tabular-nums">{Number.isFinite(latencyMs) ? <><RollingNumber value={latencyMs} />ms</> : latencyLabel}</span>}
           </span>
           <span className="network-status-bar__details">
             <span className="network-status-bar__location">{primaryLabel}</span>

@@ -11,9 +11,10 @@ Import each component from its source file. Keep upstream files unmodified and a
 | Main navigation and its three pages | [`GlassTabBar` and `GlassTabBarPanel`](https://liquidglass.onemorethink.dev/docs/tab-bar.md) |
 | Theme, login method, shared categories, units and thread presets | `GlassTabs` |
 | Usage summary, balances and preferences | `GlassCard`, `Switch` |
-| Shared usage per phone number and per package | [`GlassAccordion`](https://liquidglass.onemorethink.dev/docs/accordion.md) |
+| Shared usage per phone number and per package, speed node details and form | [`GlassAccordion`](https://liquidglass.onemorethink.dev/docs/accordion.md) |
 | Refresh and screenshot toolbar | [`GlassButtonGroup`](https://liquidglass.onemorethink.dev/docs/button-group.md) |
-| Card details and data unit conversion | [`GlassPopover`](https://liquidglass.onemorethink.dev/docs/popover.md), `GlassCounter` |
+| Card details and unit selection | [`GlassPopover`](https://liquidglass.onemorethink.dev/docs/popover.md), `GlassTabs` |
+| Usage, shared amounts, time, network and speed summaries | [`GlassCounter`](https://liquidglass.onemorethink.dev/docs/tabs.md) |
 | Account actions, top-centred notifications and buttons | `GlassMenu`, [`GlassToaster`](https://liquidglass.onemorethink.dev/docs/toast.md), `GlassButton` |
 | Login, privacy and speed settings | `GlassDialog`, `GlassDialogClose`, `GlassInput`, `GlassActionButton` |
 | Speed node and concurrent downloads | `GlassSelect`, `RangeSlider` |
@@ -41,6 +42,8 @@ Each `GlassDialog` sets `closeOnOutsidePress={false}` to avoid losing form input
 
 The speed node picker uses [`GlassSelect`](https://liquidglass.onemorethink.dev/docs/select.md) with plain labels, `group`, `search` and a translated `empty` message. The SDK’s `--available-height` keeps the search field visible while the list scrolls in landscape.
 
+The file address and custom node form use independent accordion tiles. In a short dialog the scroll area follows the opening tile until the content fits or its heading reaches the top. Collapsing a form keeps the draft. Saving it restores focus to the trigger.
+
 ## Theme and sign-in transitions
 
 `src/components/appearance/themeSweep.js` passes the result of `sweepFrom(control)` to [`sweepPage`](https://liquidglass.onemorethink.dev/docs/sweep.md) with its default wave, palette and timing. The library can decline the animation, including for reduced motion. The selected mode then applies immediately. System updates, cross-tab updates and changes between modes with the same resolved theme also apply directly. The app uses the kit's `glass-measure` event to refresh stationary controls after the backdrop changes.
@@ -53,6 +56,14 @@ Settings → Appearance stores the site switch as `unicom.appearance.reduceMotio
 
 The glass components keep JavaScript media queries for their springs, page turns, controls and number reels. A scoped Vite transform supplies the effective motion preference to those reads in development and production. The browser’s `matchMedia`, other queries and the checked-in upstream sources are unchanged. Run `pnpm test` when updating the kit to verify this integration.
 
+## Rolling numbers
+
+`RollingNumber` passes numeric values and formatting options to the kit’s `GlassCounter`. Values follow the direction of change. Clocks advance through 59 to 00. The kit owns the roll, stagger and settling time. `NumberMotion` switches to the same formatted value as plain text for screenshot capture, hidden pages and reduced motion, including a preference change during a roll.
+
+The dashboard converts the original MB or minute amounts before display. In voice details, the first counter switches between total minutes and whole hours. A second, initially hidden counter holds the remaining minutes. Keeping both mounted lets durations under an hour animate too. Short landscape screens reserve a column per measure, even for large MB values. Counters stay with the same account, allowance and member across refreshes.
+
+The SMS resend countdown follows the remaining seconds. The speed page rolls latency, elapsed time, peak speed and thread counts. The thread input shows typed characters immediately and uses a single counter when the slider or a preset changes. Live speed and downloaded bytes update every 100 ms, faster than one 130 ms digit step. Those values and the selected chart reading display each sample directly.
+
 ## Upgrade checks
 
 Run `pnpm check`, then test these flows in a browser with synthetic data.
@@ -60,6 +71,7 @@ Run `pnpm check`, then test these flows in a browser with synthetic data.
 - Click and drag between pages. Check the arrow keys, Home and End, panel state and a quick switch followed by opening a dialog.
 - Open the privacy dialog from sign-in. Check Escape, return focus, retry after a failed sign-in and one initial usage request per successful Token login.
 - Check every usage popover, long package names, shared details and screenshot exports with a card behind the bar.
+- Toggle minutes and hours repeatedly with 17, 60 and 733 minutes. Switch GB and MB on a short screen. Refresh while shared details are open and capture an image before the numbers stop rolling.
 - Search by node or group, select with Enter, adjust threads and verify both the slider and switches with WebGL disabled.
 - Repeat on a short landscape screen, in dark mode and with both site and system reduced motion.
 

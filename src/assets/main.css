@@ -47,3 +47,23 @@
 
 :root[data-reduced-motion] button:active { scale: 1 !important; }
 :root[data-reduced-motion] .speed-running-bar.is-running { transform: translateX(70%); }
+
+/* A preference change in another tab can interrupt an already running spring.
+   Keep the content at its final size while the outstanding frames finish. */
+:root[data-reduced-motion] .app-accordion-tile[data-open] {
+  margin-block: 10px !important;
+  border-radius: 18px !important;
+}
+
+:root[data-reduced-motion] .app-accordion-tile[data-closed] {
+  margin-block: 0 !important;
+}
+
+:root[data-reduced-motion] .app-accordion-tile > [data-glass-accordion-panel] {
+  height: auto !important;
+  margin-block-end: 0 !important;
+}
+
+:root[data-reduced-motion] .app-accordion-tile > [data-glass-accordion-panel][data-closed] {
+  display: none;
+}

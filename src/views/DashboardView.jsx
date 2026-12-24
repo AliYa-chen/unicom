@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Camera, LoaderCircle, LogIn, RefreshCw, UserRound, UsersRound } from "lucide-react";
 import LoginDialog from "@/features/auth/components/LoginDialog.jsx";
+import { NumberMotion } from "@/components/appearance/RollingNumber.jsx";
 import ThemeSelector from "@/components/appearance/ThemeSelector.jsx";
 import { GlassButton } from "@/components/liquid-glass/glass-button";
 import {
@@ -227,9 +228,8 @@ export default function DashboardView({
             account labels or usage figures into another card or a shared image. */}
         <div ref={captureTargetRef} data-glass-skip="" className="relative w-full min-w-0 space-y-6">
           {hasAccounts ? (
-            <>
+            <NumberMotion key={activeAccountId} paused={!active || isSharing}>
               <PackageSummaryCard
-                key={activeAccountId}
                 packageName={dashboard.packageName}
                 sharedUsage={dashboard.sharedUsage}
                 tokenButtonTitle={tokenButtonTitle}
@@ -243,7 +243,7 @@ export default function DashboardView({
                 onCopyToken={copyClickToken}
               />
               <UsageGrid cards={dashboard.usageCards} loaded={dashboard.hasLoaded} />
-            </>
+            </NumberMotion>
           ) : (
             <section className="relative isolate w-full min-w-0" aria-labelledby="logged-out-title">
               <GlassCard surface="clear" className="flex flex-col gap-7 px-5 py-8 sm:flex-row sm:items-center sm:justify-between sm:px-8 sm:py-10">

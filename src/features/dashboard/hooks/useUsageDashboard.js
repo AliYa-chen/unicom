@@ -6,8 +6,7 @@ import {
   buildCardsFromOcs,
   assertSuccessfulUsage,
   extractPackageName,
-  formatQciNum,
-  formatRateMbps,
+  planNetworkInfo,
 } from "@/features/dashboard/domain/usage";
 import { fetchBasicData, fetchQciData, fetchUsage } from "@/api/unicomApi";
 import { getErrorMessage } from "@/utils/errors";
@@ -33,21 +32,14 @@ function getAccountFailure(data, status = 0) {
   return null;
 }
 
-function nowLabel() {
-  const date = new Date();
-  const pad = (value) => String(value).padStart(2, "0");
-  return `${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
-}
-
+const EMPTY_NETWORK = Object.freeze(planNetworkInfo(null, null));
 const EMPTY_USAGE = Object.freeze({
-  lastUpdatedAt: "—",
-  signedRate: "—",
-  qciLevel: "—",
+  ...EMPTY_NETWORK,
+  lastUpdatedAt: null,
   usageCards: [],
   sharedUsage: null,
   loadedAccountId: null,
   packageName: "",
-  hasLimitService: false,
   hasLoaded: false,
 });
 
@@ -168,14 +160,14 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
       const sharedUsage = buildSharedOverview(usage, usageCards);
       setState((current) => ({
         ...current,
+        // Keep the same account's counters mounted until both requests settle.
+        // Never carry their values or timestamp into a different account.
+        ...(current.loadedAccountId === activeAccountId ? null : EMPTY_USAGE),
         packageName: nextPackageName,
         usageCards,
         sharedUsage,
         loadedAccountId: activeAccountId,
         hasLoaded: true,
-        signedRate: "—",
-        qciLevel: "—",
-        hasLimitService: false,
       }));
       accountStoreRef.current.updateAccountPackageName(token, nextPackageName);
 
@@ -190,6 +182,7 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
         const status = result.status === "rejected" ? result.reason?.status : 0;
         const failure = getAccountFailure(data, status);
         if (!failure) continue;
+        setState((current) => ({ ...current, ...EMPTY_NETWORK }));
         refreshNextAccount = removeInvalidAccount(failure);
         return;
       }
@@ -198,31 +191,10 @@ export function useUsageDashboard({ accountStore, autoRefresh, notify, onRequire
       const qciData = qciResult.status === "fulfilled" ? qciResult.value : null;
       const basicAvailable = String(basicData?.code || "") === "0000";
       const qciAvailable = String(qciData?.code || "") === "0000";
-      let basicIsLte = false;
-      if (basicAvailable) {
-        accountStoreRef.current.updateActiveAccountMobile(basicData?.mobile);
-        if (typeof basicData.rate_mbps === "number" && basicData.rate_mbps > 0) {
-          setState((current) => ({ ...current, signedRate: formatRateMbps(basicData.rate_mbps) }));
-        } else if (basicData.rate_is_lte === true) {
-          setState((current) => ({ ...current, signedRate: "LTE" }));
-        } else {
-          setState((current) => ({ ...current, signedRate: "—" }));
-        }
-        basicIsLte = basicData.rate_is_lte === true;
-      }
-      if (qciAvailable) {
-        const nextRate = basicIsLte && typeof qciData.max_net_mbps === "number" && qciData.max_net_mbps > 0
-          ? formatRateMbps(qciData.max_net_mbps)
-          : undefined;
-        setState((current) => ({
-          ...current,
-          qciLevel: formatQciNum(qciData.qci_num),
-          hasLimitService: qciData.has_limit_service === true,
-          ...(nextRate ? { signedRate: nextRate } : {}),
-        }));
-      }
-
-      setState((current) => ({ ...current, lastUpdatedAt: nowLabel() }));
+      if (basicAvailable) accountStoreRef.current.updateActiveAccountMobile(basicData.mobile);
+      const network = planNetworkInfo(basicAvailable ? basicData : null, qciAvailable ? qciData : null);
+      const lastUpdatedAt = new Date();
+      setState((current) => ({ ...current, ...network, lastUpdatedAt }));
       if (basicAvailable && qciAvailable) setStatus("已刷新", "ok");
       else setStatus("余量已刷新，网络信息不完整", "info");
     } catch (error) {
